@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BotiGuide</title>
+    <link rel="stylesheet" href="symptoms.css">
+    <link rel="icon" type="image/png" href="B4.png">
+</head>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const searchInput = document.getElementById("search-symptom");
+  const allSymptomButtons = document.querySelectorAll(".symptoms-main button");
+  const categoryButtons = document.querySelectorAll(".symptoms-category button");
+
+  // ---- SEARCH FILTER ----
+  searchInput.addEventListener("input", function () {
+    const filter = this.value.toLowerCase().trim();
+    allSymptomButtons.forEach(button => {
+      const text = button.textContent.toLowerCase();
+      button.style.visibility = text.includes(filter) ? "visible" : "hidden";
+    });
+  });
+
+  // ---- CATEGORY FILTER ----
+  categoryButtons.forEach(button => {
+    button.addEventListener("click", () => {
+      let selectedCategory = button.textContent.trim().toLowerCase();
+      selectedCategory = selectedCategory.replace(/\s+/g, "-"); // convert spaces to dashes
+
+      allSymptomButtons.forEach(symptomBtn => {
+        const onclickAttr = symptomBtn.getAttribute("onclick");
+        if (!onclickAttr) return;
+
+        const match = onclickAttr.match(/'[^']+',\s*'([^']+)'/);
+        const category = match ? match[1].toLowerCase() : "";
+
+        symptomBtn.style.visibility =
+          selectedCategory === "general/whole-body" && category === "general"
+            ? "visible"
+            : category === selectedCategory
+            ? "visible"
+            : "hidden";
+      });
+    });
+  });
+});
+</script>
+
+
+</script>
+<body>
+    <header>
+        <div class="navbar-container">
+            <div class="logo">
+                <img src="botiguideness.png" alt="botiguide-logo" id="logo-botiguide"/>
+            </div>
+            <nav>
+                <ul class="navbar-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="Symptoms.html">Symptoms</a></li>
+                    <li><a href="Medicine.html">Medicines</a></li>
+                    <li><a href="#">Locations</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="symptoms-header">
+        <div class="symptoms-upper">
+            <h1 id="symptoms">Symptoms</h1>
+            <p>Enter your symptom here.</p>
+            <input type="text" id="search-symptom" placeholder="Search for symptom..." />
+        </div>
+    </section>
+
+    <section id="symptoms-categories">
+        <div class="symptoms-category">
+            <button>General/Whole Body</button>
+            <button>Respiratory</button>
+            <button>Digestive</button>
+            <button>Muscle Pain</button>
+            <button>Skin</button>
+            <button>Mouth</button>
+        </div>
+    </section>
+
+    <section id="symptoms-hero">
+        <div class="symptoms-main">
+            <!-- GENERAL / WHOLE BODY -->
+            <button onclick="goToDefinition('body-pain', 'general')">Body Pain</button>
+            <button onclick="goToDefinition('chills', 'general')">Chills</button>
+            <button onclick="goToDefinition('dizziness', 'general')">Dizziness</button>
+            <button onclick="goToDefinition('drowsiness', 'general')">Drowsiness</button>
+            <button onclick="goToDefinition('fainting', 'general')">Fainting</button>
+            <button onclick="goToDefinition('fatigue', 'general')">Fatigue</button>
+            <button onclick="goToDefinition('fever', 'general')">Fever</button>
+            <button onclick="goToDefinition('headache', 'general')">Headache</button>
+            <button onclick="goToDefinition('weakness', 'general')">Weakness</button>
+            <button onclick="goToDefinition('weight-gain', 'general')">Weight Gain</button>
+            <button onclick="goToDefinition('weight-loss', 'general')">Weight Loss</button>
+
+            <!-- RESPIRATORY -->
+            <button onclick="goToDefinition('cough', 'respiratory')">Cough</button>
+            <button onclick="goToDefinition('difficulty-breathing', 'respiratory')">Difficulty Breathing</button>
+            <button onclick="goToDefinition('hoarseness', 'respiratory')">Hoarseness</button>
+            <button onclick="goToDefinition('nasal-congestion', 'respiratory')">Nasal Congestion</button>
+            <button onclick="goToDefinition('runny-nose', 'respiratory')">Runny Nose</button>
+            <button onclick="goToDefinition('shortness-of-breath', 'respiratory')">Shortness of Breath</button>
+            <button onclick="goToDefinition('sneezing', 'respiratory')">Sneezing</button>
+            <button onclick="goToDefinition('sore-throat', 'respiratory')">Sore Throat</button>
+            <button onclick="goToDefinition('wheezing', 'respiratory')">Wheezing</button>
+            <button onclick="goToDefinition('chest-pain', 'respiratory')">Chest Pain</button>
+
+            <!-- DIGESTIVE -->
+            <button onclick="goToDefinition('constipation', 'digestive')">Constipation</button>
+            <button onclick="goToDefinition('diarrhea', 'digestive')">Diarrhea</button>
+            <button onclick="goToDefinition('nausea', 'digestive')">Nausea</button>
+            <button onclick="goToDefinition('stomach-pain', 'digestive')">Stomach Pain</button>
+            <button onclick="goToDefinition('loss-of-appetite', 'digestive')">Loss of Appetite</button>
+
+            <!-- MUSCLE PAIN -->
+            <button onclick="goToDefinition('back-pain', 'muscle-pain')">Back Pain</button>
+            <button onclick="goToDefinition('joint-pain', 'muscle-pain')">Joint Pain</button>
+            <button onclick="goToDefinition('muscle-cramps', 'muscle-pain')">Muscle Cramps</button>
+
+            <!-- SKIN -->
+            <button onclick="goToDefinition('bruise', 'skin')">Bruising</button>
+            <button onclick="goToDefinition('dry-skin', 'skin')">Dry Skin</button>
+            <button onclick="goToDefinition('hives', 'skin')">Hives</button>
+            <button onclick="goToDefinition('itching', 'skin')">Itching</button>
+            <button onclick="goToDefinition('peeling-skin', 'skin')">Peeling Skin</button>
+            <button onclick="goToDefinition('rashes', 'skin')">Rashes</button>
+            <button onclick="goToDefinition('sweating', 'skin')">Sweating</button>
+
+            <!-- MOUTH -->
+            <button onclick="goToDefinition('bleeding-gums', 'mouth')">Bleeding Gums</button>
+            <button onclick="goToDefinition('mouth-ulcers', 'mouth')">Mouth Ulcers</button>
+            <button onclick="goToDefinition('tootache', 'mouth')">Toothache</button>
+
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-wrapper">
+            <div class="footer-column">
+                <h3>BotiGuide</h3>
+                <p>Your partner in locating nearby botika/pharmacies around you.</p>
+            </div>
+
+            <div class="footer-column">
+                <h3>Legal</h3>
+                <p>The content is informational and people should not rely on them.<br>
+                   Always seek professional advice.</p>
+            </div>
+
+            <div class="footer-column">
+                <h3>Connect with us!</h3>
+                <p>Facebook: Hell yeah</p>
+                <p>Instagram: Hell yeah</p>
+                <p>Viber: Hell Yeah</p>
+                <p>Email: Hell Yeah</p>
+            </div>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>

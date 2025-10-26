@@ -1,0 +1,174 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    line-height: 1.6;
+    color: #000;
+}
+
+#logo-botiguide {
+    width: 100px;
+    height: auto;
+    align-items: center;
+}
+
+.navbar-container {
+    background-color: #017E45;
+    padding: 15px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar-links {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+.navbar-links li a {
+    text-decoration: none;
+    color: white;
+    font-weight: bold;
+    transition: 0.3s;
+}
+
+.navbar-links li a:hover {
+    background-color: white;
+    color: #00743E;
+    text-decoration: underline;
+}
+
+#definitions-header {
+    background-color: #EAFFE7;
+    padding: 30px;
+    text-align: center;
+}
+
+.symptoms-upper h1 {
+    font-size: 2.2rem;
+}
+/* ===== Definitions Hero Section ===== */
+#definitions-hero {
+  background: #EAFFE7;
+  padding: 80px 100px;
+  text-align: center;
+  border-radius: 10px;
+  margin: 50px auto;
+  width: 85%;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+#definitions-hero h2 {
+  font-size: 2.2em;
+  color: #017E45;
+  margin-bottom: 30px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#definitions-hero h3 {
+  color: #017E45;
+  font-size: 1.5em;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+#definitions-hero p {
+  line-height: 1.6;
+  font-size: 1.05em;
+  color: #333;
+  text-align: justify;
+}
+
+.general,
+.respiratory,
+.digestive,
+.muscle-pain,
+.skin,
+.mouth {
+  background-color: #ffffff;
+  margin-top: 40px;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.general:hover,
+.respiratory:hover,
+.digestive:hover,
+.muscle-pain:hover,
+.skin:hover,
+.mouth:hover {
+  transform: scale(1.01);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+}
+
+.general-symptoms,
+.respiratory-symptoms,
+.digestive-symptoms,
+.muscle-pain-symptoms,
+.skin-symptoms,
+.mouth-symptoms {
+  background: #f8fff9;
+  border-left: 5px solid #017E45;
+  padding: 20px 25px;
+  border-radius: 8px;
+  margin-bottom: 25px;
+  transition: background 0.3s;
+}
+
+.general-symptoms:hover,
+.respiratory-symptoms:hover,
+.digestive-symptoms:hover,
+.muscle-pain-symptoms:hover,
+.skin-symptoms:hover,
+.mouth-symptoms:hover {
+  background: #e9f8ed;
+}
+
+.button-container {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 50px;
+  box-sizing: border-box;
+}
+
+#nav-symptom,
+#nav-medicine {
+  background-color: #007a33;
+  color: white;
+  border: none;
+  padding: 10px 25px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+  text-decoration: none;
+}
+
+#nav-symptom:hover,
+#nav-medicine:hover {
+  background-color: #20d87f;
+}
+
+footer {
+    background-color: #017E45;
+    color: white;
+    padding: 20px;
+}
+
+.footer-wrapper {
+    display: flex;
+    justify-content: space-evenly;
+    flex-wrap: wrap-reverse;
+    gap: 20px;
+}
