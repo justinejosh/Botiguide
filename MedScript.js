@@ -1,7 +1,7 @@
 // Handles button clicks on Medicine.html
 function goToMedicineDefinition(medicineId) {
   // Redirect to MedDefinitions.html and include the medicine ID in the URL
-  window.location.href = `MedDefinitions.html?medicine=${medicineId}`;
+  window.location.href = `MedDefinitions.php?medicine=${medicineId}`;
 }
 
 // Handles medicine display on MedDefinitions.html
