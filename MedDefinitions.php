@@ -15,10 +15,10 @@
             </div>
             <nav>
                 <ul class="navbar-links">
-                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
                     <li><a href="Medicine.html">Medicines</a></li> 
-                    <li><a href="#">Locations</a></li>
+                    <li><a href="#">Location</a></li>
                 </ul>
             </nav>
         </div>
@@ -36,22 +36,16 @@
         //ini_set('display_startup_errors', 1);
         //error_reporting(E_ALL);
         require_once '../backend/medicines.php';
-        // 2. Prepare your SQL query to get all medicines
-        //    (We added the back_page... columns in the last step)
+
         $sql = "SELECT id, name, good_for_text, price_range, brand_names, back_page_link, back_page_text 
                 FROM medicines 
                 ORDER BY name ASC";
                 
         $result = $conn->query($sql);
 
-        // 3. Check if any results were found
         if ($result && $result->num_rows > 0) {
-            
-            // 4. Loop through each row (each medicine)
+
             while($row = $result->fetch_assoc()) {
-                
-                // 5. Echo (print) the HTML for this medicine,
-                //    using your exact column names
                 
                 echo '<div id="med' . htmlspecialchars($row["id"]) . '" class="medicine">';
                 echo '    <h2>' . htmlspecialchars($row["name"]) . '</h2>';
@@ -60,16 +54,14 @@
                 echo '    <p>Brand Names: ' . htmlspecialchars($row["brand_names"]) . '</p>';
                 echo '    <div class="button-container">';
                 echo '            <a href="' . htmlspecialchars($row["back_page_link"]) . '" id="nav-medicine" class="nav-button">← ' . htmlspecialchars($row["back_page_text"]) . '</a>';
-                echo '            <a href="Location.html" id="nav-location" class="nav-button">Go to Locations →</a>';
+                echo '            <a href="#" id="nav-location" class="nav-button">Go to Locations →</a>';
                 echo '    </div>';
                 echo '</div>';
             }
         } else {
-            // This will show if your database table is empty
             echo "No medicines found in the database.";
         }
         
-        // 6. Close the database connection
         $conn->close();
         ?>
 
@@ -78,7 +70,7 @@
         <div class="footer-wrapper">
             <div class="footer-column">
                 <h3>BotiGuide</h3>
-                <p>Your partner in locating nearby botika/pharmacies around you.</p>
+                <p>Your partner in locating the best botika for you.</p>
             </div>
 
             <div class="footer-column">

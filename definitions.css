@@ -8,6 +8,9 @@
 body {
     line-height: 1.6;
     color: #000;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
 }
 
 #logo-botiguide {
@@ -52,84 +55,55 @@ body {
 .symptoms-upper h1 {
     font-size: 2.2rem;
 }
-/* ===== Definitions Hero Section ===== */
+
 #definitions-hero {
-  background: #EAFFE7;
-  padding: 80px 100px;
-  text-align: center;
-  border-radius: 10px;
-  margin: 50px auto;
-  width: 85%;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    width: 80%;
+    margin: 40px auto;
+    flex-grow: 1;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
-#definitions-hero h2 {
-  font-size: 2.2em;
-  color: #017E45;
-  margin-bottom: 30px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-#definitions-hero h3 {
-  color: #017E45;
-  font-size: 1.5em;
-  margin-bottom: 10px;
-  text-align: left;
-}
-
-#definitions-hero p {
-  line-height: 1.6;
-  font-size: 1.05em;
-  color: #333;
-  text-align: justify;
-}
-
+.symptom-container,
+.symptom,
 .general,
 .respiratory,
 .digestive,
 .muscle-pain,
 .skin,
 .mouth {
-  background-color: #ffffff;
-  margin-top: 40px;
-  padding: 40px;
-  border-radius: 12px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
-  transition: all 0.3s ease;
+    background-color: #ffffff;
+    border: 2px solid #017E45;
+    border-radius: 12px;
+    padding: 20px 25px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 100%;
 }
 
-.general:hover,
-.respiratory:hover,
-.digestive:hover,
-.muscle-pain:hover,
-.skin:hover,
-.mouth:hover {
-  transform: scale(1.01);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+#definitions-hero h2 {
+    font-size: 2.2em;
+    color: #017E45;
+    margin-bottom: 30px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
 }
 
-.general-symptoms,
-.respiratory-symptoms,
-.digestive-symptoms,
-.muscle-pain-symptoms,
-.skin-symptoms,
-.mouth-symptoms {
-  background: #f8fff9;
-  border-left: 5px solid #017E45;
-  padding: 20px 25px;
-  border-radius: 8px;
-  margin-bottom: 25px;
-  transition: background 0.3s;
+#definitions-hero h3 {
+    color: #017E45;
+    margin-bottom: 10px;
+    font-size: 1.5em;
+    text-align: left;
 }
 
-.general-symptoms:hover,
-.respiratory-symptoms:hover,
-.digestive-symptoms:hover,
-.muscle-pain-symptoms:hover,
-.skin-symptoms:hover,
-.mouth-symptoms:hover {
-  background: #e9f8ed;
+#definitions-hero p {
+    color: #333;
+    margin-bottom: 8px;
+    line-height: 1.6;
+    font-size: 1.05em;
+    text-align: justify; 
 }
 
 .button-container {

@@ -1,3 +1,20 @@
+<?php
+require_once '../backend/symptoms.php';
+
+$sql = "SELECT id, name, category FROM symptoms WHERE name IN ('Fever', 'Cough', 'Headache', 'Fatigue', 'Runny Nose', 'Diarrhea', 'Constipation', 'Sore Throat', 'Dizziness', 'Sneezing', 'Toothache', 'Rashes') ORDER BY FIELD(name, 'Fever', 'Cough', 'Headache', 'Fatigue', 'Runny Nose', 'Diarrhea', 'Constipation', 'Sore Throat', 'Dizziness', 'Sneezing', 'Toothache', 'Rashes')";
+
+$result = $conn->query($sql);
+
+$symptoms = array();
+if ($result && $result->num_rows > 0) {
+    while($row = $result->fetch_assoc()) {
+        $symptoms[] = $row;
+    }
+}
+
+$conn->close();
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -15,19 +32,19 @@
             </div>
             <nav>
                 <ul class="navbar-links">
-                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
                     <li><a href="Medicine.html">Medicines</a></li>
-                    <li><a href="#">Locations</a></li>
+                    <li><a href="#">Location</a></li>
                 </ul>
             </nav>
-
+        </div>
     </header>
 
     <section id="hero-section">
         <div class="hero-content">
             <h1>Welcome to BotiGuide!</h1>
-            <p>Your partner in locating nearby botika/pharmacies around you.</p>
+            <p>Your partner in locating the best botika for you.</p>
         </div>
     </section>
 
@@ -37,19 +54,12 @@
            <small>Note: If unsure, consult a medical professional first.</small>
         </p>
         <div class="symptom-buttons">
-            <button onclick="goToDefinition('fever', 'general')">Fever</button>
-            <button onclick="goToDefinition('cough', 'respiratory')">Cough</button>
-            <button onclick="goToDefinition('headache', 'general')">Headache</button>
-            <button onclick="goToDefinition('fatigue', 'general')">Fatigue</button>
-            <button onclick="goToDefinition('runny-nose', 'respiratory')">Runny Nose</button>
-            <button onclick="goToDefinition('diarrhea', 'digestive')">Diarrhea</button>
-            <button onclick="goToDefinition('constipation', 'digestive')">Constipation</button>
-            <button onclick="goToDefinition('cough', 'respiratory')">Cough</button>
-            <button onclick="goToDefinition('sore-throat', 'respiratory')">Sore Throat</button>
-            <button onclick="goToDefinition('dizziness', 'general')">Dizziness</button>
-            <button onclick="goToDefinition('sneezing', 'respiratory')">Sneezing</button>
-            <button onclick="goToDefinition('tootache', 'mouth')">Toothache</button>
-            <button onclick="goToDefinition('rashes', 'skin')">Rashes</button>
+            <?php
+            foreach($symptoms as $symptom) {
+                $symptomId = strtolower(str_replace(' ', '-', $symptom['name']));
+                echo '<button onclick="goToDefinition(\'' . $symptomId . '\')">' . htmlspecialchars($symptom['name']) . '</button>';
+            }
+            ?>
             <a href="Symptoms.php" id="More-button">More...</a>
         </div>
     </section>
@@ -57,19 +67,19 @@
     <section id="medicine-section">
         <h2>Popular Medicines</h2>
         <div class="medicine-buttons">
-            <button class="medicine-button">
+            <button onclick="window.location.href='Medicine.html'"class="medicine-button">
                 <h3>Paracetamol</h3>
                 <p>For fever & headache</p>
             </button>
-            <button class="medicine-button">
+            <button onclick="window.location.href='Medicine.html'" class="medicine-button">
                 <h3>Antihistamine</h3>
                 <p>For allergic reaction.</p>
             </button>
-            <button class="medicine-button">
+            <button onclick="window.location.href='Medicine.html'"class="medicine-button">
                 <h3>Amoxicillin</h3>
                 <p>For bacterial infections (prescription)</p>
             </button>
-            <button class="locate-pharmacy-btn">Locate Nearby Pharmacies</button>
+            <button class="locate-pharmacy-btn">Locate Ospital ng Ganito</button>
         </div>
     </section>
 
@@ -86,7 +96,7 @@
         <div class="footer-wrapper">
             <div class="footer-column">
                 <h3>BotiGuide</h3>
-                <p>Your partner in locating nearby botika/pharmacies around you.</p>
+                <p>Your partner in locating the best botika for you.</p>
             </div>
 
             <div class="footer-column">
@@ -104,6 +114,11 @@
             </div>
         </div>
     </footer>
-    <script src="script.js"></script>
+
+    <script>
+    function goToDefinition(symptomId) {
+      window.location.href = `SymptomDefinitions.php?symptom=${symptomId}`;
+    }
+    </script>
 </body>
 </html>

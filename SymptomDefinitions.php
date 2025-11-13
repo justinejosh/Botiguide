@@ -1,10 +1,12 @@
 <?php
 require_once '../backend/symptoms.php';
 
-// Get the symptom from URL
-$symptomId = isset($_GET['symptom']) ? $_GET['symptom'] : null;
+if (isset($_GET['symptom'])) {
+    $symptomId = $_GET['symptom'];
+} else {
+    $symptomId = null;
+}
 
-// Query the specific symptom if provided, otherwise get all
 if ($symptomId) {
     $symptomId = $conn->real_escape_string($symptomId);
     $sql = "SELECT id, name, category, description, recommended_medicines, back_page_link, back_page_text 
@@ -37,10 +39,10 @@ $result = $conn->query($sql);
             </div>
             <nav>
                 <ul class="navbar-links">
-                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
                     <li><a href="Medicine.html">Medicines</a></li>
-                    <li><a href="#">Locations</a></li>
+                    <li><a href="#">Location</a></li>
                 </ul>
             </nav>
         </div>
@@ -59,7 +61,6 @@ $result = $conn->query($sql);
 
         if ($result && $result->num_rows > 0) {
             if ($symptomId) {
-                // Display single symptom
                 $row = $result->fetch_assoc();
                 echo '<div class="symptom-container">';
                 echo '    <h3>What is ' . htmlspecialchars($row["name"]) . '?</h3>';
@@ -71,7 +72,6 @@ $result = $conn->query($sql);
                 echo '    </div>';
                 echo '</div>';
             } else {
-                // Display all symptoms grouped by category
                 $current_category = '';
                 $category_display = array(
                     'general' => 'General/Whole Body',
@@ -116,7 +116,7 @@ $result = $conn->query($sql);
         <div class="footer-wrapper">
             <div class="footer-column">
                 <h3>BotiGuide</h3>
-                <p>Your partner in locating nearby botika/pharmacies around you.</p>
+                <p>Your partner in locating the best botika for you.</p>
             </div>
 
             <div class="footer-column">

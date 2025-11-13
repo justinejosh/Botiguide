@@ -9,7 +9,6 @@ if (!file_exists($backend_path)) {
 
 require_once $backend_path;
 
-// Get all symptoms
 $sql = "SELECT id, name, category FROM symptoms ORDER BY category ASC, name ASC";
 $result = $conn->query($sql);
 
@@ -44,10 +43,10 @@ $conn->close();
             </div>
             <nav>
                 <ul class="navbar-links">
-                    <li><a href="index.html">Home</a></li>
+                    <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
                     <li><a href="Medicine.html">Medicines</a></li>
-                    <li><a href="#">Locations</a></li>
+                    <li><a href="#">Location</a></li>
                 </ul>
             </nav>
         </div>
@@ -87,7 +86,7 @@ $conn->close();
         <div class="footer-wrapper">
             <div class="footer-column">
                 <h3>BotiGuide</h3>
-                <p>Your partner in locating nearby botika/pharmacies around you.</p>
+                <p>Your partner in locating the best botika for you.</p>
             </div>
 
             <div class="footer-column">
@@ -110,33 +109,6 @@ $conn->close();
     function goToDefinition(symptomId) {
       window.location.href = `SymptomDefinitions.php?symptom=${symptomId}`;
     }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      const searchInput = document.getElementById("search-symptom");
-      const allSymptomButtons = document.querySelectorAll(".symptoms-main button");
-      const categoryButtons = document.querySelectorAll(".symptoms-category button");
-
-      // ---- SEARCH FILTER ----
-      searchInput.addEventListener("input", function () {
-        const filter = this.value.toLowerCase().trim();
-        allSymptomButtons.forEach(button => {
-          const text = button.textContent.toLowerCase();
-          button.style.visibility = text.includes(filter) ? "visible" : "hidden";
-        });
-      });
-
-      // ---- CATEGORY FILTER ----
-      categoryButtons.forEach(button => {
-        button.addEventListener("click", () => {
-          const selectedCategory = button.getAttribute("data-category");
-
-          allSymptomButtons.forEach(symptomBtn => {
-            const symptomCategory = symptomBtn.getAttribute("data-category");
-            symptomBtn.style.visibility = (symptomCategory === selectedCategory) ? "visible" : "hidden";
-          });
-        });
-      });
-    });
     </script>
 </body>
 </html>
