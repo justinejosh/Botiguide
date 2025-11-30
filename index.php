@@ -1,7 +1,7 @@
 <?php
 require_once '../backend/symptoms.php';
 
-$sql = "SELECT id, name, category FROM symptoms WHERE name IN ('Fever', 'Cough', 'Headache', 'Fatigue', 'Runny Nose', 'Diarrhea', 'Constipation', 'Sore Throat', 'Dizziness', 'Sneezing', 'Toothache', 'Rashes') ORDER BY FIELD(name, 'Fever', 'Cough', 'Headache', 'Fatigue', 'Runny Nose', 'Diarrhea', 'Constipation', 'Sore Throat', 'Dizziness', 'Sneezing', 'Toothache', 'Rashes')";
+$sql = "SELECT id, name, category FROM symptoms WHERE name IN ('Allergic rhinitis', 'Iron deficiency / anemia', 'Red or itchy eye', 'B-vitamin deficiency', 'Vitamin C & Zinc deficiency')";
 
 $result = $conn->query($sql);
 
@@ -23,6 +23,36 @@ $conn->close();
     <title>BotiGuide</title>
     <link rel="stylesheet" href="botiguide.css">
     <link rel="icon" type="image/png" href="B4.png">
+    <style>
+        .admin-access {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .admin-access.visible {
+            opacity: 1;
+        }
+        
+        .admin-btn {
+            background: #017E45;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: bold;
+        }
+        
+        .admin-btn:hover {
+            background: #20d87f;
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -34,8 +64,9 @@ $conn->close();
                 <ul class="navbar-links">
                     <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
-                    <li><a href="Medicine.html">Medicines</a></li>
+                    <li><a href="Medicine.php">Medicines</a></li>
                     <li><a href="#">Location</a></li>
+                    <li><a href="admin.php">Admin</a></li>
                 </ul>
             </nav>
         </div>
@@ -67,15 +98,15 @@ $conn->close();
     <section id="medicine-section">
         <h2>Popular Medicines</h2>
         <div class="medicine-buttons">
-            <button onclick="window.location.href='Medicine.html'"class="medicine-button">
+            <button onclick="window.location.href='Medicine.php'"class="medicine-button">
                 <h3>Paracetamol</h3>
                 <p>For fever & headache</p>
             </button>
-            <button onclick="window.location.href='Medicine.html'" class="medicine-button">
+            <button onclick="window.location.href='Medicine.php'" class="medicine-button">
                 <h3>Antihistamine</h3>
                 <p>For allergic reaction.</p>
             </button>
-            <button onclick="window.location.href='Medicine.html'"class="medicine-button">
+            <button onclick="window.location.href='Medicine.php'"class="medicine-button">
                 <h3>Amoxicillin</h3>
                 <p>For bacterial infections (prescription)</p>
             </button>
@@ -91,6 +122,11 @@ $conn->close();
             people should not rely on them. Always seek professional advice.
         </p>
     </section>
+
+    <!-- Hidden Admin Access Button -->
+    <div class="admin-access" id="adminAccess">
+        <a href="admin.php" class="admin-btn">🔐 Admin</a>
+    </div>
 
     <footer>
         <div class="footer-wrapper">
@@ -119,6 +155,34 @@ $conn->close();
     function goToDefinition(symptomId) {
       window.location.href = `SymptomDefinitions.php?symptom=${symptomId}`;
     }
+    
+    // Secret key combo to reveal admin button: Press A+D+M+I+N keys together
+    let keysPressed = new Set();
+    const secretKeys = ['a', 'd', 'm', 'i', 'n'];
+    
+    document.addEventListener('keydown', (e) => {
+        keysPressed.add(e.key.toLowerCase());
+        
+        // Check if all secret keys are pressed
+        if (secretKeys.every(key => keysPressed.has(key))) {
+            document.getElementById('adminAccess').classList.add('visible');
+        }
+    });
+    
+    document.addEventListener('keyup', (e) => {
+        keysPressed.delete(e.key.toLowerCase());
+    });
+    
+    // Alternative: Triple-click on logo to reveal
+    let logoClicks = 0;
+    document.getElementById('logo-botiguide').addEventListener('click', () => {
+        logoClicks++;
+        if (logoClicks === 3) {
+            document.getElementById('adminAccess').classList.add('visible');
+            logoClicks = 0;
+        }
+        setTimeout(() => logoClicks = 0, 1000);
+    });
     </script>
 </body>
 </html>

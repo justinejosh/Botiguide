@@ -17,7 +17,7 @@
                 <ul class="navbar-links">
                     <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
-                    <li><a href="Medicine.html">Medicines</a></li> 
+                    <li><a href="Medicine.php">Medicines</a></li> 
                     <li><a href="#">Location</a></li>
                 </ul>
             </nav>
@@ -32,12 +32,9 @@
     <section id="definitions-hero">
 
         <?php
-        //ini_set('display_errors', 1);
-        //ini_set('display_startup_errors', 1);
-        //error_reporting(E_ALL);
         require_once '../backend/medicines.php';
 
-        $sql = "SELECT id, name, good_for_text, price_range, brand_names, back_page_link, back_page_text 
+        $sql = "SELECT id, name, slug, good_for_text, price_range, brand_names, back_page_link, back_page_text 
                 FROM medicines 
                 ORDER BY name ASC";
                 
@@ -46,8 +43,8 @@
         if ($result && $result->num_rows > 0) {
 
             while($row = $result->fetch_assoc()) {
-                
-                echo '<div id="med' . htmlspecialchars($row["id"]) . '" class="medicine">';
+                // Use slug instead of id for the div ID
+                echo '<div id="' . htmlspecialchars($row["slug"]) . '" class="medicine">';
                 echo '    <h2>' . htmlspecialchars($row["name"]) . '</h2>';
                 echo '    <p>Good for: ' . htmlspecialchars($row["good_for_text"]) . '</p>';
                 echo '    <p>Price Range: ' . htmlspecialchars($row["price_range"]) . '</p>';

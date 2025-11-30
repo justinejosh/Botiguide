@@ -88,13 +88,46 @@ body {
     color: #017E45;
 }
 
+/* Fixed size medicine hero section with scrollbar */
+#medicine-hero {
+    height: 500px;              /* fixed height */
+    max-height: 500px;          /* prevent stretching */
+    overflow-y: auto;           /* scroll */
+    overflow-x: hidden;
+    margin: 30px auto;
+    padding: 20px;
+    width: 90%;
+    max-width: 1200px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    background-color: #fafafa;
+    display: block;             /* ensure it's not auto-expanding due to flex/grid */
+}
+
+
+/* Custom scrollbar styling (optional) */
+#medicine-hero::-webkit-scrollbar {
+    width: 10px;
+}
+
+#medicine-hero::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+#medicine-hero::-webkit-scrollbar-thumb {
+    background: #017E45;
+    border-radius: 10px;
+}
+
+#medicine-hero::-webkit-scrollbar-thumb:hover {
+    background: #00743E;
+}
+
 .medicine-main {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 15px;
-    width: 90%;
-    max-width: 1200px;
-    margin: 30px auto 200px;
 }
 
 .medicine-main button {
@@ -112,10 +145,18 @@ body {
     color: #017E45;
 }
 
+.no-medicines {
+    text-align: center;
+    color: #666;
+    padding: 20px;
+    font-size: 1.1rem;
+}
+
 footer {
     background-color: #017E45;
     color: white;
     padding: 20px;
+    margin-top: 50px;
 }
 
 .footer-wrapper {

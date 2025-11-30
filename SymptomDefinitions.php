@@ -41,7 +41,7 @@ $result = $conn->query($sql);
                 <ul class="navbar-links">
                     <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
-                    <li><a href="Medicine.html">Medicines</a></li>
+                    <li><a href="Medicine.php">Medicines</a></li>
                     <li><a href="#">Location</a></li>
                 </ul>
             </nav>

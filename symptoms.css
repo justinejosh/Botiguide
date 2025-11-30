@@ -88,14 +88,29 @@ body {
     color: #017E45;
 }
 
-.symptoms-main {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 15px;
+/* Fixed size symptoms hero section with scrollbar */
+#symptoms-hero {
+    height: 500px; /* Fixed height */
+    overflow-y: auto; /* Vertical scrollbar when content exceeds */
+    overflow-x: hidden; /* Hide horizontal scrollbar */
+    margin: 30px auto;
+    padding: 20px;
     width: 90%;
     max-width: 1200px;
-    margin: 30px auto 60px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    background-color: #fafafa;
 }
+
+
+.symptoms-main {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 15px;
+    align-content: start;
+}
+
+
 
 .symptoms-main button {
     padding: 12px;
@@ -104,6 +119,7 @@ body {
     cursor: pointer;
     border-radius: 8px;
     transition: 0.3s;
+    height: fit-content; /* Prevent buttons from stretching */
 }
 
 .symptoms-main button:hover {
@@ -116,6 +132,7 @@ footer {
     background-color: #017E45;
     color: white;
     padding: 20px;
+    margin-top: 50px;
 }
 
 .footer-wrapper {

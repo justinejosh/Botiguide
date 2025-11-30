@@ -45,7 +45,7 @@ $conn->close();
                 <ul class="navbar-links">
                     <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
-                    <li><a href="Medicine.html">Medicines</a></li>
+                    <li><a href="Medicine.php">Medicines</a></li>
                     <li><a href="#">Location</a></li>
                 </ul>
             </nav>
@@ -57,17 +57,6 @@ $conn->close();
             <h1 id="symptoms">Symptoms</h1>
             <p>Enter your symptom here.</p>
             <input type="text" id="search-symptom" placeholder="Search for symptom..." />
-        </div>
-    </section>
-
-    <section id="symptoms-categories">
-        <div class="symptoms-category">
-            <button data-category="general">General/Whole Body</button>
-            <button data-category="respiratory">Respiratory</button>
-            <button data-category="digestive">Digestive</button>
-            <button data-category="muscle-pain">Muscle Pain</button>
-            <button data-category="skin">Skin</button>
-            <button data-category="mouth">Mouth</button>
         </div>
     </section>
 
