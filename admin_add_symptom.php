@@ -1,8 +1,17 @@
 <?php
 session_start();
 
+// 1. Check if logged in
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: admin.php');
+    exit;
+}
+
+// 2. NEW SECURITY CHECK: If they are a Pharmacist, KICK THEM OUT
+if ($_SESSION['role'] !== 'admin') {
+    // Redirect them back to the dashboard or show an error
+    echo "Access Denied: You do not have permission to perform this action.";
+    echo "<br><a href='admin_dashboard.php'>Return to Dashboard</a>";
     exit;
 }
 

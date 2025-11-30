@@ -209,7 +209,11 @@ $conn->close();
         
         <div class="page-header">
             <h1>Manage Medicines</h1>
-            <a href="admin_add_medicine.php" class="add-btn">➕ Add New Medicine</a>
+            
+            <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin'): ?>
+                <a href="admin_add_medicine.php" class="add-btn">➕ Add New Medicine</a>
+            <?php endif; ?>
+            
         </div>
         
         <?php if ($message): ?>
@@ -226,7 +230,9 @@ $conn->close();
                     <th>Good For</th>
                     <th>Price Range</th>
                     <th>Brand Names</th>
-                    <th>Actions</th>
+                    <?php if ($_SESSION['role'] === 'admin'): ?>
+                        <th>Actions</th>
+                    <?php endif; ?>
                 </tr>
             </thead>
             <tbody>
@@ -237,12 +243,16 @@ $conn->close();
                     <td><?php echo substr(htmlspecialchars($medicine['good_for_text']), 0, 40) . '...'; ?></td>
                     <td><?php echo htmlspecialchars($medicine['price_range']); ?></td>
                     <td><?php echo substr(htmlspecialchars($medicine['brand_names']), 0, 30) . '...'; ?></td>
+                    
+                    <?php if ($_SESSION['role'] === 'admin'): ?>
                     <td>
                         <div class="action-links">
                             <a href="admin_edit_medicine.php?id=<?php echo $medicine['id']; ?>" class="edit-btn">Edit</a>
                             <a href="?delete=<?php echo $medicine['id']; ?>" class="delete-btn" onclick="return confirm('Are you sure?')">Delete</a>
                         </div>
                     </td>
+                    <?php endif; ?>
+                    
                 </tr>
                 <?php endforeach; ?>
             </tbody>

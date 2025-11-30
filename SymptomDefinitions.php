@@ -1,19 +1,21 @@
 <?php
 require_once '../backend/symptoms.php';
 
-if (isset($_GET['symptom'])) {
-    $symptomId = $_GET['symptom'];
+// 1. Check for 'id' instead of 'symptom' name
+if (isset($_GET['id'])) {
+    $symptomId = intval($_GET['id']); // intval makes it secure (numbers only)
 } else {
     $symptomId = null;
 }
 
 if ($symptomId) {
-    $symptomId = $conn->real_escape_string($symptomId);
+    // 2. Simple, Error-Proof Query using ID
     $sql = "SELECT id, name, category, description, recommended_medicines, back_page_link, back_page_text 
             FROM symptoms 
-            WHERE LOWER(REPLACE(name, ' ', '-')) = '$symptomId'
+            WHERE id = $symptomId
             LIMIT 1";
 } else {
+    // If no ID is provided, show all
     $sql = "SELECT id, name, category, description, recommended_medicines, back_page_link, back_page_text 
             FROM symptoms 
             ORDER BY category ASC, name ASC";
@@ -68,7 +70,7 @@ $result = $conn->query($sql);
                 echo '    <p><strong>Recommended Medicines:</strong> ' . htmlspecialchars($row["recommended_medicines"]) . '</p>';
                 echo '    <div class="button-container">';
                 echo '        <a href="' . htmlspecialchars($row["back_page_link"]) . '" id="nav-symptom" class="nav-button">← ' . htmlspecialchars($row["back_page_text"]) . '</a>';
-                echo '        <a href="Medicine.html" id="nav-medicine" class="nav-button">Go to Medicines →</a>';
+                echo '        <a href="Medicine.php" id="nav-medicine" class="nav-button">Go to Medicines →</a>';
                 echo '    </div>';
                 echo '</div>';
             } else {

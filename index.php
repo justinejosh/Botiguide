@@ -66,7 +66,6 @@ $conn->close();
                     <li><a href="Symptoms.php">Symptoms</a></li>
                     <li><a href="Medicine.php">Medicines</a></li>
                     <li><a href="#">Location</a></li>
-                    <li><a href="admin.php">Admin</a></li>
                 </ul>
             </nav>
         </div>

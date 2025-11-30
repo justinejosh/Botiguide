@@ -1,13 +1,30 @@
 <?php
+// 1. Start Session & Debugging
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 session_start();
 
+// 2. Check if user is logged in
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: admin.php');
     exit;
 }
 
+// 3. SECURE ROLE CHECK (The Fix)
+// If the role is missing, we assume 'admin' since they passed the login check.
+$user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'admin';
+
+// If they are a Pharmacist, STOP THEM.
+if ($user_role !== 'admin') {
+    echo "<div style='padding:20px; font-family:Arial; text-align:center; color:red;'>";
+    echo "<h1>⛔ Access Denied</h1>";
+    echo "<p>You do not have permission to add medicines.</p>";
+    echo "<a href='admin_dashboard.php' style='color:blue;'>Return to Dashboard</a>";
+    echo "</div>";
+    exit;
+}
+
+// 4. Database Connection & Logic
 require_once '../backend/medicines.php';
 
 $message = '';
@@ -21,31 +38,34 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $back_page_link = $_POST['back_page_link'] ?? 'Medicine.php';
     $back_page_text = $_POST['back_page_text'] ?? 'Back to Medicines';
     
-if (!empty($name) && !empty($good_for_text)) {
-    // Generate slug
-    $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name)));
+    if (!empty($name) && !empty($good_for_text)) {
+        // Generate slug
+        $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name)));
 
-    // Escape input
-    $name = $conn->real_escape_string($name);
-    $slug = $conn->real_escape_string($slug);
-    $good_for_text = $conn->real_escape_string($good_for_text);
-    $price_range = $conn->real_escape_string($price_range);
-    $brand_names = $conn->real_escape_string($brand_names);
-    $back_page_link = $conn->real_escape_string($back_page_link);
-    $back_page_text = $conn->real_escape_string($back_page_text);
+        // Escape input
+        $name = $conn->real_escape_string($name);
+        $slug = $conn->real_escape_string($slug);
+        $good_for_text = $conn->real_escape_string($good_for_text);
+        $price_range = $conn->real_escape_string($price_range);
+        $brand_names = $conn->real_escape_string($brand_names);
+        $back_page_link = $conn->real_escape_string($back_page_link);
+        $back_page_text = $conn->real_escape_string($back_page_text);
 
-    $sql = "INSERT INTO medicines (name, slug, good_for_text, price_range, brand_names, back_page_link, back_page_text) 
-            VALUES ('$name', '$slug', '$good_for_text', '$price_range', '$brand_names', '$back_page_link', '$back_page_text')";
+        $sql = "INSERT INTO medicines (name, slug, good_for_text, price_range, brand_names, back_page_link, back_page_text) 
+                VALUES ('$name', '$slug', '$good_for_text', '$price_range', '$brand_names', '$back_page_link', '$back_page_text')";
 
-    if ($conn->query($sql)) {
-        $message = 'Medicine added successfully!';
-        $message_type = 'success';
-        $_POST = [];
+        if ($conn->query($sql)) {
+            $message = 'Medicine added successfully!';
+            $message_type = 'success';
+            $_POST = []; // Clear form
+        } else {
+            $message = 'Error adding medicine: ' . $conn->error;
+            $message_type = 'error';
+        }
     } else {
-        $message = 'Error adding medicine: ' . $conn->error;
+        $message = 'Please fill in all required fields.';
         $message_type = 'error';
     }
-}
 }
 
 $conn->close();
@@ -58,162 +78,38 @@ $conn->close();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Medicine - Admin</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; color: #333; }
         
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f5;
-        }
+        .admin-header { background: #017E45; color: white; padding: 15px 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .admin-header .container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logout-btn { background: #ff4444; color: white; padding: 8px 20px; border: none; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 14px; }
         
-        .admin-header {
-            background: #017E45;
-            color: white;
-            padding: 20px;
-        }
+        .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+        .back-link { margin-bottom: 20px; }
+        .back-link a { color: #017E45; text-decoration: none; font-weight: bold; }
         
-        .admin-header .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
+        .form-container { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-container h1 { color: #017E45; margin-bottom: 30px; }
         
-        .logout-btn {
-            background: #ff4444;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            text-decoration: none;
-            font-weight: bold;
-        }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: bold; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-group input:focus, .form-group textarea:focus { outline: none; border-color: #017E45; box-shadow: 0 0 5px rgba(1, 126, 69, 0.3); }
         
-        .container {
-            max-width: 800px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
+        .form-actions { display: flex; gap: 10px; margin-top: 30px; }
         
-        .back-link {
-            margin-bottom: 20px;
-        }
+        .submit-btn { background: #017E45; color: white; padding: 12px 30px; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        .submit-btn:hover { background: #20d87f; }
         
-        .back-link a {
-            color: #017E45;
-            text-decoration: none;
-            font-weight: bold;
-        }
+        .cancel-btn { background: #666; color: white; padding: 12px 30px; border: none; border-radius: 5px; text-decoration: none; font-weight: bold; cursor: pointer; display: inline-block; text-align: center; }
+        .cancel-btn:hover { background: #999; }
         
-        .form-container {
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        
-        .form-container h1 {
-            color: #017E45;
-            margin-bottom: 30px;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: bold;
-        }
-        
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
-            font-family: Arial, sans-serif;
-        }
-        
-        .form-group textarea {
-            resize: vertical;
-            min-height: 100px;
-        }
-        
-        .form-group input:focus,
-        .form-group textarea:focus {
-            outline: none;
-            border-color: #017E45;
-            box-shadow: 0 0 5px rgba(1, 126, 69, 0.3);
-        }
-        
-        .form-actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 30px;
-        }
-        
-        .submit-btn {
-            background: #017E45;
-            color: white;
-            padding: 12px 30px;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        
-        .submit-btn:hover {
-            background: #20d87f;
-        }
-        
-        .cancel-btn {
-            background: #666;
-            color: white;
-            padding: 12px 30px;
-            border: none;
-            border-radius: 5px;
-            text-decoration: none;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        
-        .cancel-btn:hover {
-            background: #999;
-        }
-        
-        .message {
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-        
-        .message.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        
-        .message.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        
-        .required {
-            color: red;
-        }
+        .message { padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+        .message.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .message.error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .required { color: red; }
     </style>
 </head>
 <body>

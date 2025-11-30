@@ -32,28 +32,29 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     }
     
     if (!$error && !empty($username) && !empty($password)) {
-        // SECURITY: Change these credentials immediately!
-        // In production, store hashed passwords in the database
-        $valid_username = 'admin';
-        $valid_password_hash = password_hash('admin123', PASSWORD_BCRYPT);
         
-        // For secure setup, you should load from database:
-        // require_once 'backend/symptoms.php';
-        // $stmt = $conn->prepare("SELECT password_hash FROM admin_users WHERE username = ?");
-        // $stmt->bind_param("s", $username);
-        // $stmt->execute();
-        // $result = $stmt->get_result();
-        // if ($result->num_rows > 0) {
-        //     $row = $result->fetch_assoc();
-        //     if (password_verify($password, $row['password_hash'])) {
-        //         // Login successful
-        //     }
-        // }
-        
-        // For now, using hardcoded hashed password (replace with database in production)
-        if ($username === $valid_username && password_verify($password, $valid_password_hash)) {
+        // 1. DEFINE VALID USERS (Admin and Pharmacist)
+        $users = [
+            'admin' => [
+                'password' => password_hash('admin123', PASSWORD_BCRYPT),
+                'role' => 'admin'
+            ],
+            'pharmacist' => [
+                'password' => password_hash('pharm123', PASSWORD_BCRYPT), // Pharmacist password
+                'role' => 'pharmacist'
+            ]
+        ];
+
+        // 2. CHECK IF USER EXISTS AND PASSWORD MATCHES
+        if (isset($users[$username]) && password_verify($password, $users[$username]['password'])) {
+            
+            // --- SUCCESSFUL LOGIN ---
             $_SESSION['admin_logged_in'] = true;
             $_SESSION['admin_username'] = $username;
+            
+            // SAVE THE ROLE (Important for your other pages!)
+            $_SESSION['role'] = $users[$username]['role']; 
+            
             $_SESSION['login_time'] = time();
             $_SESSION['session_token'] = bin2hex(random_bytes(32));
             
@@ -62,12 +63,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             
             // Set secure session cookie
             ini_set('session.cookie_httponly', 1);
-            ini_set('session.cookie_secure', 1); // Enable for HTTPS
+            ini_set('session.cookie_secure', 1); // Enable for HTTPS if available
             ini_set('session.cookie_samesite', 'Strict');
             
             header('Location: admin_dashboard.php');
             exit;
+
         } else {
+            // --- FAILED LOGIN ---
             $error = 'Invalid username or password';
             
             // Track login attempts
@@ -95,12 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Login - BotiGuide</title>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: Arial, sans-serif;
             background: linear-gradient(135deg, #017E45 0%, #20d87f 100%);
@@ -109,7 +107,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             justify-content: center;
             align-items: center;
         }
-        
         .login-container {
             background: white;
             padding: 40px;
@@ -118,101 +115,39 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             width: 100%;
             max-width: 400px;
         }
-        
-        .login-header {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-        
-        .login-header h1 {
-            color: #017E45;
-            margin-bottom: 5px;
-            font-size: 28px;
-        }
-        
-        .login-header p {
-            color: #666;
-            font-size: 14px;
-        }
-        
+        .login-header { text-align: center; margin-bottom: 30px; }
+        .login-header h1 { color: #017E45; margin-bottom: 5px; font-size: 28px; }
+        .login-header p { color: #666; font-size: 14px; }
         .security-notice {
-            background: #fff3cd;
-            color: #856404;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-            border-left: 4px solid #ffc107;
-            font-size: 12px;
+            background: #fff3cd; color: #856404; padding: 12px;
+            border-radius: 5px; margin-bottom: 20px;
+            border-left: 4px solid #ffc107; font-size: 12px;
         }
-        
         .error-message {
-            background: #ffebee;
-            color: #c62828;
-            padding: 12px;
-            border-radius: 5px;
-            margin-bottom: 20px;
+            background: #ffebee; color: #c62828; padding: 12px;
+            border-radius: 5px; margin-bottom: 20px;
             border-left: 4px solid #c62828;
         }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: bold;
-        }
-        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: bold; }
         .form-group input {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            font-size: 14px;
-            transition: border-color 0.3s;
+            width: 100%; padding: 12px; border: 1px solid #ddd;
+            border-radius: 5px; font-size: 14px; transition: border-color 0.3s;
         }
-        
         .form-group input:focus {
-            outline: none;
-            border-color: #017E45;
-            box-shadow: 0 0 5px rgba(1, 126, 69, 0.3);
+            outline: none; border-color: #017E45; box-shadow: 0 0 5px rgba(1, 126, 69, 0.3);
         }
-        
         .login-btn {
-            width: 100%;
-            padding: 12px;
-            background: #017E45;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.3s;
-            margin-top: 10px;
+            width: 100%; padding: 12px; background: #017E45; color: white;
+            border: none; border-radius: 5px; font-size: 16px; font-weight: bold;
+            cursor: pointer; transition: background 0.3s; margin-top: 10px;
         }
-        
-        .login-btn:hover {
-            background: #20d87f;
-        }
-        
-        .back-link {
-            text-align: center;
-            margin-top: 20px;
-        }
-        
+        .login-btn:hover { background: #20d87f; }
+        .back-link { text-align: center; margin-top: 20px; }
         .back-link a {
-            color: #017E45;
-            text-decoration: none;
-            font-weight: bold;
-            transition: color 0.3s;
+            color: #017E45; text-decoration: none; font-weight: bold; transition: color 0.3s;
         }
-        
-        .back-link a:hover {
-            color: #20d87f;
-        }
+        .back-link a:hover { color: #20d87f; }
     </style>
     <link rel="icon" type="image/png" href="B4.png">
 </head>
@@ -220,11 +155,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <div class="login-container">
         <div class="login-header">
             <h1>🏥 BotiGuide Admin</h1>
-            <p>Pharmacist Dashboard Login</p>
+            <p>Admin & Pharmacist Login</p>
         </div>
         
         <div class="security-notice">
-            <strong>⚠️ Security Notice:</strong> Please change the default credentials immediately after login. Go to Settings to update your password.
+            <strong>⚠️ Security Notice:</strong> Please change default credentials immediately.
         </div>
         
         <?php if ($error): ?>

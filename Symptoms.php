@@ -1,4 +1,5 @@
 <?php
+// 1. Setup and Error Handling
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
@@ -9,6 +10,7 @@ if (!file_exists($backend_path)) {
 
 require_once $backend_path;
 
+// 2. Fetch all symptoms with ID
 $sql = "SELECT id, name, category FROM symptoms ORDER BY category ASC, name ASC";
 $result = $conn->query($sql);
 
@@ -31,7 +33,7 @@ $conn->close();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BotiGuide</title>
+    <title>BotiGuide - Symptoms</title>
     <link rel="stylesheet" href="symptoms.css">
     <link rel="icon" type="image/png" href="B4.png">
 </head>
@@ -56,16 +58,17 @@ $conn->close();
         <div class="symptoms-upper">
             <h1 id="symptoms">Symptoms</h1>
             <p>Enter your symptom here.</p>
-            <input type="text" id="search-symptom" placeholder="Search for symptom..." />
+            <input type="text" id="search-symptom" onkeyup="filterSymptoms()" placeholder="Search for symptom..." />
         </div>
     </section>
 
     <section id="symptoms-hero">
-        <div class="symptoms-main">
+        <div class="symptoms-main" id="symptoms-list">
             <?php
             foreach($symptoms as $symptom) {
-                $symptomId = strtolower(str_replace(' ', '-', $symptom['name']));
-                echo '<button onclick="goToDefinition(\'' . $symptomId . '\')" data-category="' . htmlspecialchars($symptom['category']) . '">' . htmlspecialchars($symptom['name']) . '</button>';
+                // FIX: Use the ID (number) instead of the Name
+                // We also add a 'data-name' attribute to help the search bar find this button
+                echo '<button onclick="goToDefinition(' . $symptom['id'] . ')" class="symptom-btn" data-name="' . strtolower($symptom['name']) . '">' . htmlspecialchars($symptom['name']) . '</button>';
             }
             ?>
         </div>
@@ -95,8 +98,27 @@ $conn->close();
     </footer>
 
     <script>
-    function goToDefinition(symptomId) {
-      window.location.href = `SymptomDefinitions.php?symptom=${symptomId}`;
+    // FIX: Function now accepts an ID (number)
+    function goToDefinition(id) {
+        // Redirects to SymptomDefinitions.php?id=5 (Cleaner and safer)
+        window.location.href = `SymptomDefinitions.php?id=${id}`;
+    }
+
+    // BONUS: Search Filter Script
+    function filterSymptoms() {
+        var input = document.getElementById("search-symptom");
+        var filter = input.value.toLowerCase();
+        var container = document.getElementById("symptoms-list");
+        var buttons = container.getElementsByClassName("symptom-btn");
+
+        for (var i = 0; i < buttons.length; i++) {
+            var txtValue = buttons[i].getAttribute("data-name");
+            if (txtValue.indexOf(filter) > -1) {
+                buttons[i].style.display = "";
+            } else {
+                buttons[i].style.display = "none";
+            }
+        }
     }
     </script>
 </body>
