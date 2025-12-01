@@ -19,21 +19,21 @@ if ($result && $result->num_rows > 0) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BotiGuide</title>
-    <link rel="stylesheet" href="Medicine.css">
-    <link rel="icon" type="image/png" href="B4.png">
+    <link rel="stylesheet" href="../CSS/Medicine.css">
+    <link rel="icon" type="image/png" href="../PHOTOS/B4.png">
 </head>
 <body>
     <header>
         <div class="navbar-container">
             <div class="logo">
-                <img src="botiguideness.png" alt="botiguide-logo" id="logo-botiguide"/>
+                <img src="../PHOTOS/botiguideness.png" alt="botiguide-logo" id="logo-botiguide"/>
             </div>
             <nav>
                 <ul class="navbar-links">
                     <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
                     <li><a href="Medicine.php">Medicines</a></li> 
-                    <li><a href="#">Location</a></li>
+                    <li><a href="location.php">Location</a></li>
                 </ul>
             </nav>
         </div>

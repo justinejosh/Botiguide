@@ -1,6 +1,7 @@
 <?php
 session_start();
 
+// 1. Check Login
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: admin.php');
     exit;
@@ -8,17 +9,17 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
 
 require_once '../backend/medicines.php';
 
+// 2. DEFINE PERMISSION LOGIC
+$can_manage = ($_SESSION['role'] === 'admin' || ($_SESSION['perm_symptoms'] ?? 0) == 1);
+
 $message = '';
 $message_type = '';
 
-// Handle delete with prepared statement
-if (isset($_GET['delete'])) {
+// 3. HANDLE DELETION
+if (isset($_GET['delete']) && $can_manage) {
     $id = intval($_GET['delete']);
-    
-    // Use prepared statement
     $stmt = $conn->prepare("DELETE FROM symptoms WHERE id = ?");
     $stmt->bind_param("i", $id);
-    
     if ($stmt->execute()) {
         $message = 'Symptom deleted successfully!';
         $message_type = 'success';
@@ -26,22 +27,49 @@ if (isset($_GET['delete'])) {
         $message = 'Error deleting symptom: ' . $stmt->error;
         $message_type = 'error';
     }
-    
     $stmt->close();
 }
 
-// Get all symptoms with prepared statement
-$stmt = $conn->prepare("SELECT id, name, category, description FROM symptoms ORDER BY category ASC, name ASC");
+// --- 4. SEARCH & FILTER LOGIC ---
+$search = $_GET['search'] ?? '';
+$category_filter = $_GET['category'] ?? '';
+
+// Start the query
+$sql = "SELECT * FROM symptoms WHERE 1=1";
+$params = [];
+$types = "";
+
+// If Search Text exists
+if (!empty($search)) {
+    $sql .= " AND (name LIKE ? OR description LIKE ?)";
+    $searchTerm = "%" . $search . "%";
+    $params[] = $searchTerm;
+    $params[] = $searchTerm;
+    $types .= "ss";
+}
+
+// If Category Filter exists
+if (!empty($category_filter)) {
+    $sql .= " AND category = ?";
+    $params[] = $category_filter;
+    $types .= "s";
+}
+
+$sql .= " ORDER BY name ASC";
+
+// Prepare and Execute Dynamic Query
+$stmt = $conn->prepare($sql);
+if (!empty($params)) {
+    $stmt->bind_param($types, ...$params);
+}
 $stmt->execute();
 $result = $stmt->get_result();
-
-$symptoms = array();
+$symptoms = [];
 if ($result && $result->num_rows > 0) {
     while($row = $result->fetch_assoc()) {
         $symptoms[] = $row;
     }
 }
-
 $stmt->close();
 $conn->close();
 ?>
@@ -52,165 +80,8 @@ $conn->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manage Symptoms - Admin</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f5;
-        }
-        
-        .admin-header {
-            background: #017E45;
-            color: white;
-            padding: 20px;
-        }
-        
-        .admin-header .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .logout-btn {
-            background: #ff4444;
-            color: white;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            text-decoration: none;
-            font-weight: bold;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-        
-        .back-link {
-            margin-bottom: 20px;
-        }
-        
-        .back-link a {
-            color: #017E45;
-            text-decoration: none;
-            font-weight: bold;
-        }
-        
-        .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-        }
-        
-        .page-header h1 {
-            color: #017E45;
-        }
-        
-        .add-btn {
-            background: #017E45;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 5px;
-            text-decoration: none;
-            font-weight: bold;
-        }
-        
-        .add-btn:hover {
-            background: #20d87f;
-        }
-        
-        .message {
-            padding: 15px;
-            border-radius: 5px;
-            margin-bottom: 20px;
-        }
-        
-        .message.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-        
-        .message.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-        
-        table {
-            width: 100%;
-            background: white;
-            border-collapse: collapse;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        
-        table th {
-            background: #017E45;
-            color: white;
-            padding: 15px;
-            text-align: left;
-        }
-        
-        table td {
-            padding: 12px 15px;
-            border-bottom: 1px solid #eee;
-        }
-        
-        table tr:hover {
-            background: #f9f9f9;
-        }
-        
-        .action-links {
-            display: flex;
-            gap: 10px;
-        }
-        
-        .edit-btn, .delete-btn {
-            padding: 8px 12px;
-            border-radius: 3px;
-            text-decoration: none;
-            font-weight: bold;
-            cursor: pointer;
-            border: none;
-        }
-        
-        .edit-btn {
-            background: #007bff;
-            color: white;
-        }
-        
-        .edit-btn:hover {
-            background: #0056b3;
-        }
-        
-        .delete-btn {
-            background: #dc3545;
-            color: white;
-        }
-        
-        .delete-btn:hover {
-            background: #c82333;
-        }
-        
-        .category-badge {
-            background: #017E45;
-            color: white;
-            padding: 5px 10px;
-            border-radius: 3px;
-            font-size: 12px;
-            font-weight: bold;
-        }
-    </style>
+    <link rel="stylesheet" href="../CSS/admin_symptoms.css">
+    <link rel="icon" type="image/png" href="../PHOTOS/B4.png">
 </head>
 <body>
     <header class="admin-header">
@@ -227,7 +98,9 @@ $conn->close();
         
         <div class="page-header">
             <h1>Manage Symptoms</h1>
-            <a href="admin_add_symptom.php" class="add-btn">➕ Add New Symptom</a>
+            <?php if ($can_manage): ?>
+                <a href="admin_add_symptom.php" class="add-btn">➕ Add New Symptom</a>
+            <?php endif; ?>
         </div>
         
         <?php if ($message): ?>
@@ -236,31 +109,65 @@ $conn->close();
             </div>
         <?php endif; ?>
         
+        <form method="GET" action="" class="search-container">
+            <input type="text" name="search" class="search-input" placeholder="Search name or description..." value="<?php echo htmlspecialchars($search); ?>">
+            
+            <select name="category" class="search-select">
+                <option value="">All Categories</option>
+                <option value="eye" <?php echo ($category_filter === 'eye') ? 'selected' : ''; ?>>Eye</option>
+                <option value="ear-mouth-throat" <?php echo ($category_filter === 'ear-mouth-throat') ? 'selected' : ''; ?>>Ear, Mouth & Throat</option>
+                <option value="allergy-immune" <?php echo ($category_filter === 'allergy-immune') ? 'selected' : ''; ?>>Allergy & Immune</option>
+                <option value="nutrition" <?php echo ($category_filter === 'nutrition') ? 'selected' : ''; ?>>Nutrition</option>
+                <option value="gastrointestinal-hepatobiliary" <?php echo ($category_filter === 'gastrointestinal-hepatobiliary') ? 'selected' : ''; ?>>Gastrointestinal & Hepatobiliary</option>
+            </select>
+
+            <button type="submit" class="search-btn">🔍 Filter</button>
+            
+            <?php if(!empty($search) || !empty($category_filter)): ?>
+                <a href="admin_symptoms.php" class="clear-btn">Clear</a>
+            <?php endif; ?>
+        </form>
+        
         <table>
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Description</th>
-                    <th>Actions</th>
+                    <th width="5%">ID</th>
+                    <th width="20%">Name</th>
+                    <th width="15%">Category</th>
+                    <th width="40%">Description</th>
+                    <?php if ($can_manage): ?><th width="20%">Actions</th><?php endif; ?>
                 </tr>
             </thead>
             <tbody>
-                <?php foreach($symptoms as $symptom): ?>
-                <tr>
-                    <td><?php echo htmlspecialchars($symptom['id']); ?></td>
-                    <td><?php echo htmlspecialchars($symptom['name']); ?></td>
-                    <td><span class="category-badge"><?php echo htmlspecialchars($symptom['category']); ?></span></td>
-                    <td><?php echo htmlspecialchars(substr($symptom['description'], 0, 50)) . '...'; ?></td>
-                    <td>
-                        <div class="action-links">
-                            <a href="admin_edit_symptom.php?id=<?php echo htmlspecialchars($symptom['id']); ?>" class="edit-btn">Edit</a>
-                            <a href="?delete=<?php echo htmlspecialchars($symptom['id']); ?>" class="delete-btn" onclick="return confirm('Are you sure you want to delete this symptom?')">Delete</a>
-                        </div>
-                    </td>
-                </tr>
-                <?php endforeach; ?>
+                <?php if (empty($symptoms)): ?>
+                    <tr>
+                        <td colspan="5" style="text-align:center; padding: 20px;">
+                            No symptoms found matching your search.
+                        </td>
+                    </tr>
+                <?php else: ?>
+                    <?php foreach($symptoms as $symp): ?>
+                    <tr>
+                        <td><?php echo $symp['id']; ?></td>
+                        <td><?php echo htmlspecialchars($symp['name']); ?></td>
+                        <td>
+                            <span class="cat-badge cat-<?php echo htmlspecialchars($symp['category']); ?>">
+                                <?php echo htmlspecialchars($symp['category']); ?>
+                            </span>
+                        </td>
+                        <td><?php echo substr(htmlspecialchars($symp['description']), 0, 80) . '...'; ?></td>
+                        
+                        <?php if ($can_manage): ?>
+                        <td>
+                            <div class="action-links">
+                                <a href="admin_edit_symptom.php?id=<?php echo $symp['id']; ?>" class="edit-btn">Edit</a>
+                                <a href="?delete=<?php echo $symp['id']; ?>" class="delete-btn" onclick="return confirm('Are you sure you want to delete this symptom?')">Delete</a>
+                            </div>
+                        </td>
+                        <?php endif; ?>
+                    </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
             </tbody>
         </table>
     </div>

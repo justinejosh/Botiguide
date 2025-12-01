@@ -44,168 +44,8 @@ $user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'admin'; // Default 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - BotiGuide</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f5f5;
-            color: #333;
-        }
-        
-        /* HEADER STYLES */
-        .admin-header {
-            background: #017E45;
-            color: white;
-            padding: 15px 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        
-        .admin-header .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .header-title {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 24px;
-            font-weight: bold;
-        }
-        
-        .logout-btn {
-            background: #ff4444;
-            color: white;
-            padding: 8px 20px;
-            border: none;
-            border-radius: 4px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 14px;
-            transition: background 0.3s;
-        }
-        
-        .logout-btn:hover {
-            background: #cc0000;
-        }
-        
-        /* DASHBOARD LAYOUT */
-        .dashboard-container {
-            max-width: 1200px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-        
-        /* STATS CARDS (Top Row) */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-        
-        .stat-card {
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            text-align: center;
-        }
-        
-        .stat-card h3 {
-            color: #017E45;
-            margin-bottom: 10px;
-            font-size: 16px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .stat-card .number {
-            font-size: 48px;
-            font-weight: bold;
-            color: #333;
-        }
-        
-        /* ACTION CARDS (Bottom Row) */
-        .action-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 30px;
-            margin-bottom: 40px;
-        }
-        
-        .action-card {
-            background: white;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            border-left: 5px solid #017E45;
-        }
-        
-        .action-card h2 {
-            color: #017E45;
-            margin-bottom: 10px;
-            font-size: 20px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .action-card p {
-            color: #666;
-            margin-bottom: 25px;
-            font-size: 14px;
-        }
-        
-        /* BUTTONS */
-        .action-links {
-            display: flex;
-            gap: 15px;
-        }
-        
-        .btn-green {
-            background: #017E45;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 4px;
-            text-decoration: none;
-            font-weight: bold;
-            font-size: 14px;
-            transition: background 0.3s;
-            display: inline-block;
-        }
-        
-        .btn-green:hover {
-            background: #20d87f;
-        }
-
-        .view-site-container {
-            text-align: center;
-            margin-top: 50px;
-        }
-        
-        .view-site-btn {
-            background: #007bff;
-            color: white;
-            padding: 12px 40px;
-            border-radius: 4px;
-            text-decoration: none;
-            font-weight: bold;
-            transition: background 0.3s;
-        }
-        
-        .view-site-btn:hover {
-            background: #0056b3;
-        }
-    </style>
+    <link rel="icon" type="image/png" href="../PHOTOS/B4.png">
+    <link rel="stylesheet" href="../CSS/admin_dashboard.css">
 </head>
 <body>
     <header class="admin-header">
@@ -239,7 +79,7 @@ $user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'admin'; // Default 
                     
                     <?php if ($user_role === 'admin'): ?>
                         <a href="admin_add_medicine.php" class="btn-green">➕ Add New Medicine</a>
-                    <?php endif; ?>
+                    <?php endif; ?> 
                 </div>
             </div>
             
@@ -254,6 +94,15 @@ $user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'admin'; // Default 
                     <?php endif; ?>
                 </div>
             </div>
+            <?php if ($user_role === 'admin'): ?>
+            <div class="action-card">
+                <h2>👥 Manage Users</h2>
+                <p>Add pharmacists and manage their permissions</p>
+                <div class="action-links">
+                    <a href="admin_manage_users.php" class="btn-green">Manage Users & Roles</a>
+                </div>
+            </div>
+    <?php endif; ?>
         </div>
         
         <div class="view-site-container">

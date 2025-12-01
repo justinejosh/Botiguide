@@ -21,38 +21,8 @@ $conn->close();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BotiGuide</title>
-    <link rel="stylesheet" href="botiguide.css">
-    <link rel="icon" type="image/png" href="B4.png">
-    <style>
-        .admin-access {
-            position: fixed;
-            bottom: 10px;
-            right: 10px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-        
-        .admin-access.visible {
-            opacity: 1;
-        }
-        
-        .admin-btn {
-            background: #017E45;
-            color: white;
-            padding: 8px 15px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 12px;
-            text-decoration: none;
-            display: inline-block;
-            font-weight: bold;
-        }
-        
-        .admin-btn:hover {
-            background: #20d87f;
-        }
-    </style>
+    <link rel="stylesheet" href="../CSS/botiguide.css">
+    <link rel="icon" type="image/png" href="../PHOTOS/B4.png">
 </head>
 <body>
     <header>
@@ -65,7 +35,7 @@ $conn->close();
                     <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
                     <li><a href="Medicine.php">Medicines</a></li>
-                    <li><a href="#">Location</a></li>
+                    <li><a href="location.php">Location</a></li>
                 </ul>
             </nav>
         </div>

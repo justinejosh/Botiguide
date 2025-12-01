@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BotiGuide</title>
-    <link rel="stylesheet" href="MedDefinitions.css">
-    <link rel="icon" type="image/png" href="B4.png">
+    <link rel="stylesheet" href="../CSS/MedDefinitions.css">
+    <link rel="icon" type="image/png" href="../PHOTOS/B4.png">
 </head>
 <body>
     <header>
@@ -18,7 +18,7 @@
                     <li><a href="index.php">Home</a></li>
                     <li><a href="Symptoms.php">Symptoms</a></li>
                     <li><a href="Medicine.php">Medicines</a></li> 
-                    <li><a href="#">Location</a></li>
+                    <li><a href="location.php">Location</a></li>
                 </ul>
             </nav>
         </div>
