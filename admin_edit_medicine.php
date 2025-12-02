@@ -1,17 +1,25 @@
 <?php
+// 1. Enable Error Reporting
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 
-// 1. Check if logged in
+// 2. Check Login
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: admin.php');
     exit;
 }
 
-// 2. NEW SECURITY CHECK: If they are a Pharmacist, KICK THEM OUT
-if ($_SESSION['role'] !== 'admin') {
-    // Redirect them back to the dashboard or show an error
-    echo "Access Denied: You do not have permission to perform this action.";
-    echo "<br><a href='admin_dashboard.php'>Return to Dashboard</a>";
+// 3. CHECK PERMISSIONS (This is the critical fix)
+// Allow if Admin OR if the user has the 'perm_medicines' flag set to 1
+if ($_SESSION['role'] !== 'admin' && ($_SESSION['perm_medicines'] ?? 0) != 1) {
+    echo '<div style="text-align: center; margin-top: 50px;">';
+    echo '<h1 style="color: #dc3545;">⛔ Access Denied</h1>';
+    echo '<p>You do not have permission to edit medicines.</p>';
+    echo '<a href="admin_dashboard.php">Return to Dashboard</a>';
+    echo '</div>';
     exit;
 }
 
@@ -19,65 +27,51 @@ require_once '../backend/medicines.php';
 
 $message = '';
 $message_type = '';
-$medicine = null;
+$id = $_GET['id'] ?? 0;
 
-if (!isset($_GET['id'])) {
+if (!$id) {
     header('Location: admin_medicines.php');
     exit;
 }
 
-$id = intval($_GET['id']);
-
-// Get medicine data
-$result = $conn->query("SELECT * FROM medicines WHERE id = $id");
-if ($result && $result->num_rows > 0) {
-    $medicine = $result->fetch_assoc();
-} else {
-    header('Location: admin_medicines.php');
-    exit;
-}
-
+// Handle Form Submission
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $name = $_POST['name'] ?? '';
     $good_for_text = $_POST['good_for_text'] ?? '';
     $price_range = $_POST['price_range'] ?? '';
     $brand_names = $_POST['brand_names'] ?? '';
-    $back_page_link = $_POST['back_page_link'] ?? 'Medicine.html';
-    $back_page_text = $_POST['back_page_text'] ?? 'Back to Medicines';
     
-    if (empty($name) || empty($good_for_text)) {
-        $message = 'Please fill in all required fields';
-        $message_type = 'error';
-    } else {
-        $name = $conn->real_escape_string($name);
-        $good_for_text = $conn->real_escape_string($good_for_text);
-        $price_range = $conn->real_escape_string($price_range);
-        $brand_names = $conn->real_escape_string($brand_names);
-        $back_page_link = $conn->real_escape_string($back_page_link);
-        $back_page_text = $conn->real_escape_string($back_page_text);
+    if (!empty($name) && !empty($good_for_text)) {
+        // Regenerate slug in case name changed
+        $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name)));
+
+        $stmt = $conn->prepare("UPDATE medicines SET name=?, slug=?, good_for_text=?, price_range=?, brand_names=? WHERE id=?");
+        $stmt->bind_param("sssssi", $name, $slug, $good_for_text, $price_range, $brand_names, $id);
         
-        $sql = "UPDATE medicines SET 
-                name = '$name', 
-                good_for_text = '$good_for_text', 
-                price_range = '$price_range', 
-                brand_names = '$brand_names',
-                back_page_link = '$back_page_link',
-                back_page_text = '$back_page_text'
-                WHERE id = $id";
-        
-        if ($conn->query($sql)) {
+        if ($stmt->execute()) {
             $message = 'Medicine updated successfully!';
             $message_type = 'success';
-            // Refresh medicine data
-            $result = $conn->query("SELECT * FROM medicines WHERE id = $id");
-            $medicine = $result->fetch_assoc();
         } else {
-            $message = 'Error updating medicine: ' . $conn->error;
+            $message = 'Error updating: ' . $stmt->error;
             $message_type = 'error';
         }
+        $stmt->close();
+    } else {
+        $message = 'Please fill required fields';
+        $message_type = 'error';
     }
 }
 
+// Fetch Current Data
+$stmt = $conn->prepare("SELECT * FROM medicines WHERE id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
+$result = $stmt->get_result();
+$medicine = $result->fetch_assoc();
+
+if (!$medicine) {
+    die("Medicine not found");
+}
 $conn->close();
 ?>
 
@@ -85,10 +79,9 @@ $conn->close();
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Medicine - Admin</title>
+    <link rel="stylesheet" href="../CSS/admin_add_medicine.css"> 
     <link rel="icon" type="image/png" href="../PHOTOS/B4.png">
-    <link rel="stylesheet" href="../CSS/admin_edit_medicine.css">
 </head>
 <body>
     <header class="admin-header">
@@ -112,39 +105,29 @@ $conn->close();
                 </div>
             <?php endif; ?>
             
-            <form method="POST" action="">
+            <form method="POST" onsubmit="return confirm('Are you sure you want to update this medicine?');">
                 <div class="form-group">
-                    <label for="name">Medicine Name <span class="required">*</span></label>
-                    <input type="text" id="name" name="name" required value="<?php echo htmlspecialchars($medicine['name']); ?>">
+                    <label>Medicine Name *</label>
+                    <input type="text" name="name" required value="<?php echo htmlspecialchars($medicine['name']); ?>">
                 </div>
                 
                 <div class="form-group">
-                    <label for="good_for_text">Good For <span class="required">*</span></label>
-                    <textarea id="good_for_text" name="good_for_text" required><?php echo htmlspecialchars($medicine['good_for_text']); ?></textarea>
+                    <label>Good For *</label>
+                    <textarea name="good_for_text" required><?php echo htmlspecialchars($medicine['good_for_text']); ?></textarea>
                 </div>
                 
                 <div class="form-group">
-                    <label for="price_range">Price Range</label>
-                    <input type="text" id="price_range" name="price_range" value="<?php echo htmlspecialchars($medicine['price_range']); ?>">
+                    <label>Price Range</label>
+                    <input type="text" name="price_range" value="<?php echo htmlspecialchars($medicine['price_range']); ?>">
                 </div>
                 
                 <div class="form-group">
-                    <label for="brand_names">Brand Names</label>
-                    <textarea id="brand_names" name="brand_names"><?php echo htmlspecialchars($medicine['brand_names']); ?></textarea>
-                </div>
-                
-                <div class="form-group">
-                    <label for="back_page_link">Back Page Link</label>
-                    <input type="text" id="back_page_link" name="back_page_link" value="<?php echo htmlspecialchars($medicine['back_page_link']); ?>">
-                </div>
-                
-                <div class="form-group">
-                    <label for="back_page_text">Back Page Text</label>
-                    <input type="text" id="back_page_text" name="back_page_text" value="<?php echo htmlspecialchars($medicine['back_page_text']); ?>">
+                    <label>Brand Names</label>
+                    <textarea name="brand_names"><?php echo htmlspecialchars($medicine['brand_names']); ?></textarea>
                 </div>
                 
                 <div class="form-actions">
-                    <button type="submit" class="submit-btn">✏️ Update Medicine</button>
+                    <button type="submit" class="submit-btn">💾 Update Medicine</button>
                     <a href="admin_medicines.php" class="cancel-btn">Cancel</a>
                 </div>
             </form>

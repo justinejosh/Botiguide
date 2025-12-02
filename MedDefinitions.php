@@ -51,7 +51,7 @@
                 echo '    <p>Brand Names: ' . htmlspecialchars($row["brand_names"]) . '</p>';
                 echo '    <div class="button-container">';
                 echo '            <a href="' . htmlspecialchars($row["back_page_link"]) . '" id="nav-medicine" class="nav-button">← ' . htmlspecialchars($row["back_page_text"]) . '</a>';
-                echo '            <a href="#" id="nav-location" class="nav-button">Go to Locations →</a>';
+                echo '            <a href="location.php" id="nav-location" class="nav-button">Go to Locations →</a>';
                 echo '    </div>';
                 echo '</div>';
             }

@@ -4,7 +4,6 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 session_start();
 
-// Check if admin is logged in AND has admin role
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true || $_SESSION['role'] !== 'admin') {
     header('Location: admin.php');
     exit;
@@ -82,11 +81,10 @@ if (isset($_GET['update_role'])) {
     }
 }
 
-// --- 3. HANDLE TOGGLING PERMISSIONS (NEW FEATURE) ---
 if (isset($_GET['toggle_perm'])) {
     $user_id = intval($_GET['user_id']);
-    $perm_type = $_GET['toggle_perm']; // 'meds' or 'symp'
-    $new_val = intval($_GET['val']); // 1 or 0
+    $perm_type = $_GET['toggle_perm'];
+    $new_val = intval($_GET['val']);
     
     $col_name = '';
     if ($perm_type === 'meds') $col_name = 'perm_medicines';
@@ -103,7 +101,6 @@ if (isset($_GET['toggle_perm'])) {
     }
 }
 
-// --- 4. HANDLE DELETING USER ---
 if (isset($_GET['delete'])) {
     $user_id = intval($_GET['delete']);
     if ($user_id == ($_SESSION['admin_id'] ?? 0)) {
@@ -120,7 +117,6 @@ if (isset($_GET['delete'])) {
     }
 }
 
-// --- 5. GET ALL USERS (Updated SELECT) ---
 $stmt = $conn->prepare("SELECT id, username, role, created_at, last_login, perm_medicines, perm_symptoms FROM admin_users ORDER BY created_at DESC");  
 $stmt->execute();
 $result = $stmt->get_result();
@@ -197,7 +193,6 @@ $conn->close();
                                 <input type="checkbox" name="perm_symptoms" value="1"> Symptoms
                             </label>
                         </div>
-                        <small style="color:#666; margin-top:5px;">(Admins automatically get all)</small>
                     </div>
                 </div>
                 
@@ -235,8 +230,6 @@ $conn->close();
                         $isAdmin = ($user['role'] === 'admin');
                         $isSelf = ($user['id'] == ($_SESSION['admin_id'] ?? 0));
                         
-                        // If user is Admin, checkboxes are checked but disabled (visual only)
-                        // If user is Pharmacist, checkboxes are clickable and toggle via URL
                         ?>
                         
                         <label class="perm-toggle <?php echo $isAdmin ? 'disabled-perm' : ''; ?>" title="Can add/edit medicines">

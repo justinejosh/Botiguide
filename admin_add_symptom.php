@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $category = $_POST['category'] ?? '';
     $description = $_POST['description'] ?? '';
     $recommended_medicines = $_POST['recommended_medicines'] ?? '';
-    if (!empty($name) && !empty($category) && !empty($description)) {
+    if (!empty($name) && !empty($category) && !empty($description) && !empty($recommended_medicines)) {
         $stmt = $conn->prepare("INSERT INTO symptoms (name, category, description, recommended_medicines, back_page_link, back_page_text) VALUES (?, ?, ?, ?, ?, ?)");
         $back_page_link = 'Symptoms.php';
         $back_page_text = 'Back to Symptoms';
@@ -66,7 +66,7 @@ $conn->close();
                     <?php echo htmlspecialchars($message); ?>
                 </div>
             <?php endif; ?>
-            <form method="POST">
+            <form method="POST" onsubmit="return confirm('Are you sure you want to add this symptom?');">
                 <div class="form-group">
                     <label>Symptom Name *</label>
                     <input type="text" name="name" required value="<?php echo htmlspecialchars($_POST['name'] ?? ''); ?>">
@@ -75,12 +75,11 @@ $conn->close();
                     <label>Category *</label>
                     <select name="category" required>
                         <option value="">Select Category</option>
-                        <option value="general">General</option>
-                        <option value="respiratory">Respiratory</option>
-                        <option value="digestive">Digestive</option>
-                        <option value="muscle-pain">Muscle Pain</option>
-                        <option value="skin">Skin</option>
-                        <option value="mouth">Mouth</option>
+                        <option value="eye">Eye</option>
+                        <option value="ear-mouth-throat">Ear/Mouth/Throat</option>
+                        <option value="nutrition">Nutrition</option>
+                        <option value="allergy-immune">Allergy & Immune</option>
+                        <option value="gastrointestinal-hepatobiliary">Gastrointestinal & Hepatobiliary</option>
                     </select>
                 </div>
                 <div class="form-group">
@@ -89,7 +88,7 @@ $conn->close();
                 </div>
                 <div class="form-group">
                     <label>Recommended Medicines</label>
-                    <textarea name="recommended_medicines"><?php echo htmlspecialchars($_POST['recommended_medicines'] ?? ''); ?></textarea>
+                    <textarea name="recommended_medicines" required><?php echo htmlspecialchars($_POST['recommended_medicines'] ?? ''); ?></textarea>
                 </div>
                 <div class="form-actions">
                     <button type="submit" class="submit-btn">➕ Add Symptom</button>

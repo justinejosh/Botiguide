@@ -1,46 +1,70 @@
 <?php
+ini_set('display_errors', 1);
+ini_set('display_startup_errors', 1);
+error_reporting(E_ALL);
+
 session_start();
 
-// 1. Check if logged in at all
+// 2. Check Login
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: admin.php');
     exit;
 }
 
-// 2. CHECK PERMISSIONS
-// Allow access if: User is Admin OR User has 'perm_medicines' set to 1
+// 3. CHECK PERMISSIONS (The Fix)
+// Allow if Admin OR if the user has the 'perm_medicines' flag set to 1
 if ($_SESSION['role'] !== 'admin' && ($_SESSION['perm_medicines'] ?? 0) != 1) {
-    // Styling for the Access Denied message
-    echo '<div style="text-align: center; margin-top: 50px; font-family: Arial, sans-serif;">';
+    echo '<div style="text-align: center; margin-top: 50px;">';
     echo '<h1 style="color: #dc3545;">⛔ Access Denied</h1>';
-    echo '<p>You do not have permission to add medicines.</p>';
-    echo '<a href="admin_dashboard.php" style="color: #017E45; font-weight: bold;">Return to Dashboard</a>';
+    echo '<p>You do not have permission to edit medicines.</p>';
+    echo '<a href="admin_dashboard.php">Return to Dashboard</a>';
     echo '</div>';
     exit;
 }
 
 require_once '../backend/medicines.php';
+
 $message = '';
 $message_type = '';
+
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $name = $_POST['name'] ?? '';
     $good_for_text = $_POST['good_for_text'] ?? '';
     $price_range = $_POST['price_range'] ?? '';
     $brand_names = $_POST['brand_names'] ?? '';
+    
     if (!empty($name) && !empty($good_for_text)) {
-        $stmt = $conn->prepare("INSERT INTO medicines (name, good_for_text, price_range, brand_names, back_page_link, back_page_text) VALUES (?, ?, ?, ?, ?, ?)");
-        $back_page_link = 'Medicine.html';
-        $back_page_text = 'Back to Medicines';
-        $stmt->bind_param("ssssss", $name, $good_for_text, $price_range, $brand_names, $back_page_link, $back_page_text);
-        if ($stmt->execute()) {
-            $message = 'Medicine added successfully!';
-            $message_type = 'success';
-            $_POST = [];
+        
+        // --- NEW: Generate Slug automatically ---
+        // Converts "Medicine Name 500mg" -> "medicine-name-500mg"
+        $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name)));
+
+        // --- UPDATED QUERY ---
+        // Added 'slug' to the columns and values
+        $sql = "INSERT INTO medicines (name, slug, good_for_text, price_range, brand_names) VALUES (?, ?, ?, ?, ?)";
+        
+        if ($stmt = $conn->prepare($sql)) {
+            // Updated bind_param: "sssss" (5 strings now)
+            $stmt->bind_param("sssss", $name, $slug, $good_for_text, $price_range, $brand_names);
+            
+            if ($stmt->execute()) {
+                $message = 'Medicine added successfully!';
+                $message_type = 'success';
+                $_POST = []; // Clear form
+            } else {
+                // If it fails (e.g., slug already exists), show error
+                if (strpos($stmt->error, 'Duplicate entry') !== false) {
+                     $message = 'Error: A medicine with this name/slug already exists.';
+                } else {
+                     $message = 'Database Error: ' . $stmt->error;
+                }
+                $message_type = 'error';
+            }
+            $stmt->close();
         } else {
-            $message = 'Error: ' . $stmt->error;
+            $message = 'Query Error: ' . $conn->error;
             $message_type = 'error';
         }
-        $stmt->close();
     } else {
         $message = 'Please fill required fields';
         $message_type = 'error';
@@ -74,7 +98,7 @@ $conn->close();
                     <?php echo htmlspecialchars($message); ?>
                 </div>
             <?php endif; ?>
-            <form method="POST">
+            <form method="POST" onsubmit="return confirm('Are you sure you want to add this medicine?');">
                 <div class="form-group">
                     <label>Medicine Name *</label>
                     <input type="text" name="name" required value="<?php echo htmlspecialchars($_POST['name'] ?? ''); ?>">

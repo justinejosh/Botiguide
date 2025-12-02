@@ -1,14 +1,25 @@
 <?php
 require_once '../backend/symptoms.php';
 
-$sql = "SELECT id, name, category FROM symptoms WHERE name IN ('Allergic rhinitis', 'Iron deficiency / anemia', 'Red or itchy eye', 'B-vitamin deficiency', 'Vitamin C & Zinc deficiency')";
-
-$result = $conn->query($sql);
+// 1. Fetch Specific Symptoms
+$sql_symptoms = "SELECT id, name, category FROM symptoms WHERE name IN ('Allergic rhinitis', 'Iron deficiency / anemia', 'Red or itchy eye', 'B-vitamin deficiency', 'Vitamin C & Zinc deficiency')";
+$result_symptoms = $conn->query($sql_symptoms);
 
 $symptoms = array();
-if ($result && $result->num_rows > 0) {
-    while($row = $result->fetch_assoc()) {
+if ($result_symptoms && $result_symptoms->num_rows > 0) {
+    while($row = $result_symptoms->fetch_assoc()) {
         $symptoms[] = $row;
+    }
+}
+
+// 2. Fetch Specific Medicines
+$sql_meds = "SELECT id, name, good_for_text FROM medicines WHERE name IN ('Diatabs Advance', 'Montelukast', 'Cetirizine')";
+$result_meds = $conn->query($sql_meds);
+
+$medicines = array();
+if ($result_meds && $result_meds->num_rows > 0) {
+    while($row = $result_meds->fetch_assoc()) {
+        $medicines[] = $row;
     }
 }
 
@@ -56,30 +67,32 @@ $conn->close();
         <div class="symptom-buttons">
             <?php
             foreach($symptoms as $symptom) {
-                $symptomId = strtolower(str_replace(' ', '-', $symptom['name']));
-                echo '<button onclick="goToDefinition(\'' . $symptomId . '\')">' . htmlspecialchars($symptom['name']) . '</button>';
+                // Uses ID for safer linking
+                echo '<button onclick="goToDefinition(' . $symptom['id'] . ')">' . htmlspecialchars($symptom['name']) . '</button>';
             }
             ?>
             <a href="Symptoms.php" id="More-button">More...</a>
         </div>
     </section>
 
-    <section id="medicine-section">
+<section id="medicine-section">
         <h2>Popular Medicines</h2>
         <div class="medicine-buttons">
-            <button onclick="window.location.href='Medicine.php'"class="medicine-button">
-                <h3>Paracetamol</h3>
-                <p>For fever & headache</p>
+            
+            <?php foreach($medicines as $med): ?>
+                <?php
+                    $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $med['name'])));
+                ?>
+                
+                <button onclick="window.location.href='MedDefinitions.php?medicine=<?php echo $slug; ?>'" class="medicine-button">
+                    <h3><?php echo htmlspecialchars($med['name']); ?></h3>
+                    <p><?php echo substr(htmlspecialchars($med['good_for_text']), 0, 30) . '...'; ?></p>
+                </button>
+            <?php endforeach; ?>
+
+            <button class="locate-pharmacy-btn" onclick="window.location.href='location.php'">
+                Locate Ospital ng Cabuyao
             </button>
-            <button onclick="window.location.href='Medicine.php'" class="medicine-button">
-                <h3>Antihistamine</h3>
-                <p>For allergic reaction.</p>
-            </button>
-            <button onclick="window.location.href='Medicine.php'"class="medicine-button">
-                <h3>Amoxicillin</h3>
-                <p>For bacterial infections (prescription)</p>
-            </button>
-            <button class="locate-pharmacy-btn">Locate Ospital ng Ganito</button>
         </div>
     </section>
 
@@ -91,11 +104,6 @@ $conn->close();
             people should not rely on them. Always seek professional advice.
         </p>
     </section>
-
-    <!-- Hidden Admin Access Button -->
-    <div class="admin-access" id="adminAccess">
-        <a href="admin.php" class="admin-btn">🔐 Admin</a>
-    </div>
 
     <footer>
         <div class="footer-wrapper">
@@ -119,20 +127,20 @@ $conn->close();
             </div>
         </div>
     </footer>
-
     <script>
+    // 1. This handles the Symptom Clicks
     function goToDefinition(symptomId) {
+      // Redirects to SymptomDefinitions.php with the ID
       window.location.href = `SymptomDefinitions.php?symptom=${symptomId}`;
     }
     
-    // Secret key combo to reveal admin button: Press A+D+M+I+N keys together
+    // 2. Secret Admin Access (Type 'admin' or triple-click logo)
     let keysPressed = new Set();
     const secretKeys = ['a', 'd', 'm', 'i', 'n'];
     
     document.addEventListener('keydown', (e) => {
         keysPressed.add(e.key.toLowerCase());
         
-        // Check if all secret keys are pressed
         if (secretKeys.every(key => keysPressed.has(key))) {
             document.getElementById('adminAccess').classList.add('visible');
         }
@@ -142,7 +150,6 @@ $conn->close();
         keysPressed.delete(e.key.toLowerCase());
     });
     
-    // Alternative: Triple-click on logo to reveal
     let logoClicks = 0;
     document.getElementById('logo-botiguide').addEventListener('click', () => {
         logoClicks++;

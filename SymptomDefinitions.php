@@ -1,9 +1,11 @@
 <?php
 require_once '../backend/symptoms.php';
 
-// 1. Check for 'id' instead of 'symptom' name
-if (isset($_GET['id'])) {
-    $symptomId = intval($_GET['id']); // intval makes it secure (numbers only)
+// 1. FIX: Check for 'symptom' (from index.php) OR 'id'
+if (isset($_GET['symptom'])) {
+    $symptomId = intval($_GET['symptom']);
+} elseif (isset($_GET['id'])) {
+    $symptomId = intval($_GET['id']);
 } else {
     $symptomId = null;
 }
@@ -63,6 +65,7 @@ $result = $conn->query($sql);
 
         if ($result && $result->num_rows > 0) {
             if ($symptomId) {
+                // --- DISPLAY SINGLE SYMPTOM ---
                 $row = $result->fetch_assoc();
                 echo '<div class="symptom-container">';
                 echo '    <h3>What is ' . htmlspecialchars($row["name"]) . '?</h3>';
@@ -70,18 +73,27 @@ $result = $conn->query($sql);
                 echo '    <p><strong>Recommended Medicines:</strong> ' . htmlspecialchars($row["recommended_medicines"]) . '</p>';
                 echo '    <div class="button-container">';
                 echo '        <a href="' . htmlspecialchars($row["back_page_link"]) . '" id="nav-symptom" class="nav-button">← ' . htmlspecialchars($row["back_page_text"]) . '</a>';
+                // Fixed Link to Medicine.php
                 echo '        <a href="Medicine.php" id="nav-medicine" class="nav-button">Go to Medicines →</a>';
                 echo '    </div>';
                 echo '</div>';
             } else {
+                // --- DISPLAY ALL SYMPTOMS ---
                 $current_category = '';
+                
+                // FIX: Added all missing categories to prevent errors
                 $category_display = array(
                     'general' => 'General/Whole Body',
                     'respiratory' => 'Respiratory',
                     'digestive' => 'Digestive',
                     'muscle-pain' => 'Muscle Pain',
                     'skin' => 'Skin',
-                    'mouth' => 'Mouth'
+                    'mouth' => 'Mouth',
+                    'eye' => 'Eye',
+                    'ear-mouth-throat' => 'Ear/Mouth/Throat',
+                    'allergy-immune' => 'Allergy & Immune System',
+                    'nutrition' => 'Nutrition',
+                    'gastrointestinal-hepatobiliary' => 'Gastrointestinal & Hepatobiliary'
                 );
 
                 while($row = $result->fetch_assoc()) {
@@ -90,8 +102,12 @@ $result = $conn->query($sql);
                             echo '</div>';
                         }
                         $current_category = $row["category"];
+                        
+                        // Safety check: if category exists in array, use nice name, otherwise use raw DB value
+                        $catName = isset($category_display[$row["category"]]) ? $category_display[$row["category"]] : ucfirst($row["category"]);
+                        
                         echo '<div class="' . htmlspecialchars($row["category"]) . '">';
-                        echo '<h2>' . htmlspecialchars($category_display[$row["category"]]) . '</h2>';
+                        echo '<h2>' . htmlspecialchars($catName) . '</h2>';
                     }
 
                     echo '<div id="' . htmlspecialchars(str_replace(' ', '-', strtolower($row["name"]))) . '" class="symptom">';
@@ -100,14 +116,15 @@ $result = $conn->query($sql);
                     echo '    <p><strong>Recommended Medicines:</strong> ' . htmlspecialchars($row["recommended_medicines"]) . '</p>';
                     echo '    <div class="button-container">';
                     echo '        <a href="' . htmlspecialchars($row["back_page_link"]) . '" id="nav-symptom" class="nav-button">← ' . htmlspecialchars($row["back_page_text"]) . '</a>';
-                    echo '        <a href="Medicine.html" id="nav-medicine" class="nav-button">Go to Medicines →</a>';
+                    // Fixed Link to Medicine.php
+                    echo '        <a href="Medicine.php" id="nav-medicine" class="nav-button">Go to Medicines →</a>';
                     echo '    </div>';
                     echo '</div>';
                 }
                 echo '</div>';
             }
         } else {
-            echo "No symptoms found in the database.";
+            echo "<p style='text-align:center; padding:20px;'>No symptoms found.</p>";
         }
         
         $conn->close();

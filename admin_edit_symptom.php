@@ -7,11 +7,14 @@ if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== tru
     exit;
 }
 
-// 2. NEW SECURITY CHECK: If they are a Pharmacist, KICK THEM OUT
-if ($_SESSION['role'] !== 'admin') {
-    // Redirect them back to the dashboard or show an error
-    echo "Access Denied: You do not have permission to perform this action.";
-    echo "<br><a href='admin_dashboard.php'>Return to Dashboard</a>";
+// 2. CHECK PERMISSIONS (Updated)
+// Allow if Admin OR if the user has 'perm_symptoms' = 1
+if ($_SESSION['role'] !== 'admin' && ($_SESSION['perm_symptoms'] ?? 0) != 1) {
+    echo '<div style="text-align: center; margin-top: 50px; font-family: Arial, sans-serif;">';
+    echo '<h1 style="color: #dc3545;">⛔ Access Denied</h1>';
+    echo '<p>You do not have permission to edit symptoms.</p>';
+    echo '<a href="admin_dashboard.php" style="color: #017E45; font-weight: bold;">Return to Dashboard</a>';
+    echo '</div>';
     exit;
 }
 
@@ -141,8 +144,7 @@ $conn->close();
                 </div>
             <?php endif; ?>
             
-            <form method="POST" action="">
-                <!-- CSRF Token (SECURITY) -->
+            <form method="POST" action="" onsubmit="return confirm('Are you sure you want to update this symptom?');">
                 <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                 
                 <div class="form-group">

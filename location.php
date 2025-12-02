@@ -46,7 +46,7 @@
                 <a href="https://www.google.com/maps/dir/?api=1&destination=Ospital+ng+Cabuyao,+Laguna&travelmode=driving" 
                    target="_blank" 
                    class="directions-btn">
-                    🚗 Get Directions to Hospital
+                    Get Directions to Hospital
                 </a>
             </div>
         </div>

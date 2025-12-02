@@ -1,30 +1,25 @@
 <?php
-// 1. Start Session & Error Reporting
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
 session_start();
 
-// 2. Security Checks
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: admin.php');
     exit;
 }
 
-// 3. Database Connection & Counts
-require_once '../backend/medicines.php'; // Ensure this path is correct for your DB connection
+require_once '../backend/medicines.php';
 
 $medicine_count = 0;
 $symptom_count = 0;
 
 if ($conn) {
-    // Get medicine count
     $result = $conn->query("SELECT COUNT(*) as count FROM medicines");
     if ($result) {
         $row = $result->fetch_assoc();
         $medicine_count = $row['count'];
     }
 
-    // Get symptom count
     $result = $conn->query("SELECT COUNT(*) as count FROM symptoms");
     if ($result) {
         $row = $result->fetch_assoc();
@@ -33,9 +28,10 @@ if ($conn) {
     
     $conn->close();
 }
+$user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'admin';
 
-// 4. Safe Role Handling (Fixes the error you saw)
-$user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'admin'; // Default to admin if undefined
+$can_manage_meds = ($user_role === 'admin' || ($_SESSION['perm_medicines'] ?? 0) == 1);
+$can_manage_symp = ($user_role === 'admin' || ($_SESSION['perm_symptoms'] ?? 0) == 1);
 ?>
 
 <!DOCTYPE html>
@@ -71,13 +67,14 @@ $user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'admin'; // Default 
         </div>
         
         <div class="action-grid">
+            
             <div class="action-card">
                 <h2>💊 Manage Medicines</h2>
                 <p>Add, edit, or delete medicines from the database</p>
                 <div class="action-links">
                     <a href="admin_medicines.php" class="btn-green">View All Medicines</a>
                     
-                    <?php if ($user_role === 'admin'): ?>
+                    <?php if ($can_manage_meds): ?>
                         <a href="admin_add_medicine.php" class="btn-green">➕ Add New Medicine</a>
                     <?php endif; ?> 
                 </div>
@@ -89,11 +86,12 @@ $user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'admin'; // Default 
                 <div class="action-links">
                     <a href="admin_symptoms.php" class="btn-green">View All Symptoms</a>
                     
-                    <?php if ($user_role === 'admin'): ?>
+                    <?php if ($can_manage_symp): ?>
                         <a href="admin_add_symptom.php" class="btn-green">➕ Add New Symptom</a>
                     <?php endif; ?>
                 </div>
             </div>
+
             <?php if ($user_role === 'admin'): ?>
             <div class="action-card">
                 <h2>👥 Manage Users</h2>
@@ -102,7 +100,7 @@ $user_role = isset($_SESSION['role']) ? $_SESSION['role'] : 'admin'; // Default 
                     <a href="admin_manage_users.php" class="btn-green">Manage Users & Roles</a>
                 </div>
             </div>
-    <?php endif; ?>
+            <?php endif; ?>
         </div>
         
         <div class="view-site-container">
