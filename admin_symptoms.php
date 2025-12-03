@@ -87,7 +87,7 @@ $conn->close();
     <header class="admin-header">
         <div class="container">
             <h1>🏥 BotiGuide Admin</h1>
-            <a href="admin_logout.php" class="logout-btn">Logout</a>
+            <a href="admin_logout.php" class="logout-btn" onclick="return confirm('Are you sure you want to logout?');">Logout</a>
         </div>
     </header>
     

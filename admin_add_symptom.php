@@ -7,7 +7,7 @@ if (!isset($_SESSION['admin_logged_in'])) {
     exit;
 }
 
-// Check: Are you an Admin? OR Do you have the 'perm_symptoms' permission?
+
 if ($_SESSION['role'] !== 'admin' && ($_SESSION['perm_medicines'] ?? 0) != 1) {
     die("Access Denied - You do not have permission to manage symptoms.");
 }
@@ -52,7 +52,7 @@ $conn->close();
     <header class="admin-header">
         <div class="container">
             <h1>🏥 BotiGuide Admin</h1>
-            <a href="admin_logout.php" class="logout-btn">Logout</a>
+            <a href="admin_logout.php" class="logout-btn" onclick="return confirm('Are you sure you want to logout?');">Logout</a>
         </div>
     </header>
     <div class="container">

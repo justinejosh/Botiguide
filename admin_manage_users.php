@@ -14,17 +14,14 @@ require_once '../backend/medicines.php';
 $message = '';
 $message_type = '';
 
-// --- 1. HANDLE ADDING NEW USER ---
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['action'] === 'add_user') {
     $username = $_POST['username'] ?? '';
     $password = $_POST['password'] ?? '';
     $role = $_POST['role'] ?? 'pharmacist';
     
-    // Capture permission checkboxes (1 if checked, 0 if not)
     $perm_meds = isset($_POST['perm_medicines']) ? 1 : 0;
     $perm_symp = isset($_POST['perm_symptoms']) ? 1 : 0;
     
-    // If user is Admin, force permissions to 1
     if ($role === 'admin') {
         $perm_meds = 1;
         $perm_symp = 1;
@@ -61,13 +58,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['action']) && $_POST['a
     }
 }
 
-// --- 2. HANDLE UPDATING ROLE ---
 if (isset($_GET['update_role'])) {
     $user_id = intval($_GET['user_id']);
     $new_role = $_GET['new_role'];
     
     if (in_array($new_role, ['admin', 'pharmacist'])) {
-        // If changing to Admin, grant all permissions. If Pharma, reset to 0 (or keep existing - here we reset for safety)
         $perm_val = ($new_role === 'admin') ? 1 : 0;
 
         $stmt = $conn->prepare("UPDATE admin_users SET role = ?, perm_medicines = ?, perm_symptoms = ? WHERE id = ?");
@@ -141,7 +136,7 @@ $conn->close();
     <header class="admin-header">
         <div class="container">
             <h1>🏥 BotiGuide Admin</h1>
-            <a href="admin_logout.php" class="logout-btn">Logout</a>
+            <a href="admin_logout.php" class="logout-btn" onclick="return confirm('Are you sure you want to logout?');">Logout</a>
         </div>
     </header>
     

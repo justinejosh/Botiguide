@@ -99,9 +99,8 @@ $conn->close();
     <section class="about-section">
         <h2>About BotiGuide</h2>
         <p class="about-description">
-            BotiGuide is a free website to help fellow Filipinos find reliable over-the-counter medicines 
-            and locate nearby pharmacies to save time in finding one. The content is informational and 
-            people should not rely on them. Always seek professional advice.
+            BotiGuide is a free website developed by Computer Science students from Our Lady of Fatima University - Laguna, dedicated to help people of Cabuyao and its nearby residents
+            to guide them about medicine information.
         </p>
     </section>
 

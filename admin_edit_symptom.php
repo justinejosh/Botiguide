@@ -1,14 +1,11 @@
 <?php
 session_start();
 
-// 1. Check if logged in
 if (!isset($_SESSION['admin_logged_in']) || $_SESSION['admin_logged_in'] !== true) {
     header('Location: admin.php');
     exit;
 }
 
-// 2. CHECK PERMISSIONS (Updated)
-// Allow if Admin OR if the user has 'perm_symptoms' = 1
 if ($_SESSION['role'] !== 'admin' && ($_SESSION['perm_symptoms'] ?? 0) != 1) {
     echo '<div style="text-align: center; margin-top: 50px; font-family: Arial, sans-serif;">';
     echo '<h1 style="color: #dc3545;">⛔ Access Denied</h1>';
@@ -73,7 +70,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $message = 'Input fields are too long';
             $message_type = 'error';
         } else {
-            // Use prepared statement for UPDATE
             $stmt = $conn->prepare("UPDATE symptoms SET 
                                     name = ?, 
                                     category = ?, 
@@ -126,7 +122,7 @@ $conn->close();
     <header class="admin-header">
         <div class="container">
             <h1>🏥 BotiGuide Admin</h1>
-            <a href="admin_logout.php" class="logout-btn">Logout</a>
+            <a href="admin_logout.php" class="logout-btn" onclick="return confirm('Are you sure you want to logout?');">Logout</a>
         </div>
     </header>
     

@@ -36,7 +36,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     if (!empty($name) && !empty($good_for_text)) {
         
         // --- NEW: Generate Slug automatically ---
-        // Converts "Medicine Name 500mg" -> "medicine-name-500mg"
         $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name)));
 
         // --- UPDATED QUERY ---
@@ -84,7 +83,7 @@ $conn->close();
     <header class="admin-header">
         <div class="container">
             <h1>🏥 BotiGuide Admin</h1>
-            <a href="admin_logout.php" class="logout-btn">Logout</a>
+            <a href="admin_logout.php" class="logout-btn" onclick="return confirm('Are you sure you want to logout?');">Logout</a>
         </div>
     </header>
     <div class="container">

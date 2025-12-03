@@ -72,6 +72,7 @@ $medicine = $result->fetch_assoc();
 if (!$medicine) {
     die("Medicine not found");
 }
+
 $conn->close();
 ?>
 

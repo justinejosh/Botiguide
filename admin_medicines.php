@@ -62,53 +62,12 @@ $conn->close();
     <title>Manage Medicines - Admin</title>
     <link rel="stylesheet" href="../CSS/admin_medicines.css">
     <link rel="icon" type="image/png" href="../PHOTOS/B4.png">
-    <style>
-        /* CSS for the Search Bar */
-        .search-container {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-            background: white;
-            padding: 15px;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-        .search-input {
-            flex: 1;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-        .search-btn {
-            background: #017E45;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .clear-btn {
-            background: #6c757d;
-            color: white;
-            text-decoration: none;
-            padding: 10px 20px;
-            border-radius: 4px;
-            font-size: 14px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-        }
-        .search-btn:hover { background: #1e9e5e; }
-        .clear-btn:hover { background: #5a6268; }
-    </style>
 </head>
 <body>
     <header class="admin-header">
         <div class="container">
             <h1>🏥 BotiGuide Admin</h1>
-            <a href="admin_logout.php" class="logout-btn">Logout</a>
+            <a href="admin_logout.php" class="logout-btn" onclick="return confirm('Are you sure you want to logout?');">Logout</a>
         </div>
     </header>
     <div class="container">

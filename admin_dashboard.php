@@ -49,7 +49,7 @@ $can_manage_symp = ($user_role === 'admin' || ($_SESSION['perm_symptoms'] ?? 0) 
             <div class="header-title">
                 🏥 BotiGuide <?php echo ucfirst($user_role); ?> Dashboard
             </div>
-            <a href="admin_logout.php" class="logout-btn">Logout</a>
+            <a href="admin_logout.php" class="logout-btn" onclick="return confirm('Are you sure you want to logout?');">Logout</a>
         </div>
     </header>
     

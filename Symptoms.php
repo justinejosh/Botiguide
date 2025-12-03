@@ -3,14 +3,8 @@
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
-$backend_path = '../backend/symptoms.php';
-if (!file_exists($backend_path)) {
-    die("ERROR: Backend file not found at: " . __DIR__ . '/' . $backend_path);
-}
+require_once '../backend/symptoms.php';
 
-require_once $backend_path;
-
-// 2. Fetch all symptoms with ID
 $sql = "SELECT id, name, category FROM symptoms ORDER BY category ASC, name ASC";
 $result = $conn->query($sql);
 
@@ -25,6 +19,16 @@ if ($result && $result->num_rows > 0) {
     }
 }
 
+// 3. NEW LOGIC: Group symptoms by Category
+$grouped_symptoms = [];
+foreach ($symptoms as $symptom) {
+    // If category is empty, put it under "General"
+    $cat = !empty($symptom['category']) ? $symptom['category'] : 'General';
+    // Format category: Capitalize first letter
+    $cat = ucfirst($cat); 
+    $grouped_symptoms[$cat][] = $symptom;
+}
+
 $conn->close();
 ?>
 
@@ -36,12 +40,44 @@ $conn->close();
     <title>BotiGuide - Symptoms</title>
     <link rel="stylesheet" href="../CSS/symptoms.css">
     <link rel="icon" type="image/png" href="../PHOTOS/B4.png">
+    
+    <style>
+        /* Container for a specific Category group */
+        .category-section {
+            width: 100%;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        /* The Category Header style */
+        .category-header {
+            font-size: 1.5rem;
+            color: #006400; /* Dark Green to match theme */
+            border-bottom: 2px solid #e0e0e0;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-family: Arial, sans-serif;
+            text-transform: capitalize;
+        }
+
+        /* The grid for buttons */
+        .symptom-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        /* Ensuring buttons align well */
+        .symptom-btn {
+            flex: 0 1 auto; 
+        }
+    </style>
 </head>
 <body>
     <header>
         <div class="navbar-container">
             <div class="logo">
-                <img src="botiguideness.png" alt="botiguide-logo" id="logo-botiguide"/>
+                <img src="../PHOTOS/botiguideness.png" alt="botiguide-logo" id="logo-botiguide"/>
             </div>
             <nav>
                 <ul class="navbar-links">
@@ -63,14 +99,33 @@ $conn->close();
     </section>
 
     <section id="symptoms-hero">
-        <div class="symptoms-main" id="symptoms-list">
-            <?php
-            foreach($symptoms as $symptom) {
-                // FIX: Use the ID (number) instead of the Name
-                // We also add a 'data-name' attribute to help the search bar find this button
-                echo '<button onclick="goToDefinition(' . $symptom['id'] . ')" class="symptom-btn" data-name="' . strtolower($symptom['name']) . '">' . htmlspecialchars($symptom['name']) . '</button>';
-            }
-            ?>
+        <div class="symptoms-main" style="display: block;"> <?php if (empty($symptoms)): ?>
+                <p style="text-align:center;">No symptoms found in the database.</p>
+            <?php else: ?>
+
+                <?php foreach ($grouped_symptoms as $category => $symptoms_list): ?>
+                    
+                    <div class="category-section">
+                        <div class="category-header"><?php echo htmlspecialchars($category); ?></div>
+                        
+                        <div class="symptom-grid">
+                            <?php foreach ($symptoms_list as $item): ?>
+                                <button 
+                                    onclick="goToDefinition(<?php echo $item['id']; ?>)" 
+                                    class="symptom-btn" 
+                                    data-name="<?php echo htmlspecialchars(strtolower($item['name'])); ?>"
+                                    data-category="<?php echo htmlspecialchars(strtolower($category)); ?>">
+                                    <?php echo htmlspecialchars($item['name']); ?>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+
+                <?php endforeach; ?>
+
+                <p id="no-results-msg" style="display:none; text-align:center; margin-top:20px;">No symptoms found matching your search.</p>
+
+            <?php endif; ?>
         </div>
     </section>
 
@@ -98,26 +153,45 @@ $conn->close();
     </footer>
 
     <script>
-    // FIX: Function now accepts an ID (number)
     function goToDefinition(id) {
-        // Redirects to SymptomDefinitions.php?id=5 (Cleaner and safer)
         window.location.href = `SymptomDefinitions.php?id=${id}`;
     }
 
-    // BONUS: Search Filter Script
+    // Updated Filter Script to handle Categories
     function filterSymptoms() {
-        var input = document.getElementById("search-symptom");
-        var filter = input.value.toLowerCase();
-        var container = document.getElementById("symptoms-list");
-        var buttons = container.getElementsByClassName("symptom-btn");
+        const searchInput = document.getElementById("search-symptom").value.toLowerCase();
+        const sections = document.querySelectorAll('.category-section');
+        let hasGlobalMatch = false;
 
-        for (var i = 0; i < buttons.length; i++) {
-            var txtValue = buttons[i].getAttribute("data-name");
-            if (txtValue.indexOf(filter) > -1) {
-                buttons[i].style.display = "";
+        sections.forEach(section => {
+            const buttons = section.querySelectorAll('.symptom-btn');
+            let hasVisibleButtonsInThisSection = false;
+
+            buttons.forEach(button => {
+                const name = button.getAttribute("data-name");
+                
+                // If name matches search
+                if (name.includes(searchInput)) {
+                    button.style.display = "";
+                    hasVisibleButtonsInThisSection = true;
+                    hasGlobalMatch = true;
+                } else {
+                    button.style.display = "none";
+                }
+            });
+
+            // Hide the Category Header if no buttons under it match the search
+            if (hasVisibleButtonsInThisSection) {
+                section.style.display = "";
             } else {
-                buttons[i].style.display = "none";
+                section.style.display = "none";
             }
+        });
+
+        // Show/Hide "No Results" message
+        const noResultsMsg = document.getElementById('no-results-msg');
+        if (noResultsMsg) {
+            noResultsMsg.style.display = hasGlobalMatch ? 'none' : 'block';
         }
     }
     </script>
